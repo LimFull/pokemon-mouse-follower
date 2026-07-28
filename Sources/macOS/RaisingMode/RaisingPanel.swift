@@ -627,14 +627,12 @@ final class RaisingPanelView: NSView {
         guard let tm = TMCatalog.byNumber[number], let m = tm.move else { return box }
 
         let meta = NSStackView(views: [TypeBadge(m.type ?? "Neutral"),
-                                       monoLabel(m.category ?? "", 11, .medium)])
+                                       monoLabel(m.localizedCategory, 11, .medium)])
         meta.orientation = .horizontal
         meta.alignment = .centerY
         meta.spacing = 8
         box.addArrangedSubview(meta)
-        var stats = ""
-        if m.effectivePower > 0 { stats += "\(L("move.power")) \(m.effectivePower)   " }
-        stats += "\(L("move.accuracy")) \(m.accuracyText)"
+        let stats = "\(L("move.power")) \(m.powerText)   \(L("move.accuracy")) \(m.accuracyText)"
         box.addArrangedSubview(monoLabel(stats, 11, .medium))
         if let d = m.localizedDesc, !d.isEmpty {
             let desc = NSTextField(wrappingLabelWithString: d)
@@ -1053,14 +1051,12 @@ final class RaisingPanelView: NSView {
         // Line 1: type badge + category. Line 2: power/accuracy — kept on
         // its own row so it never overflows the card width and gets clipped.
         let meta = NSStackView(views: [TypeBadge(m.type ?? "Neutral"),
-                                       monoLabel(m.category ?? "", 11, .medium)])
+                                       monoLabel(m.localizedCategory, 11, .medium)])
         meta.orientation = .horizontal
         meta.alignment = .centerY
         meta.spacing = 8
         box.addArrangedSubview(meta)
-        var stats = ""
-        if m.effectivePower > 0 { stats += "\(L("move.power")) \(m.effectivePower)   " }
-        stats += "\(L("move.accuracy")) \(m.accuracyText)"
+        let stats = "\(L("move.power")) \(m.powerText)   \(L("move.accuracy")) \(m.accuracyText)"
         box.addArrangedSubview(monoLabel(stats, 11, .medium))
 
         if let d = m.localizedDesc, !d.isEmpty {
@@ -1084,14 +1080,12 @@ final class RaisingPanelView: NSView {
         stack.translatesAutoresizingMaskIntoConstraints = false
         if let m = GameData.moves[id] {
             let meta = NSStackView(views: [TypeBadge(m.type ?? "Neutral"),
-                                           monoLabel(m.category ?? "", 11, .medium)])
+                                           monoLabel(m.localizedCategory, 11, .medium)])
             meta.orientation = .horizontal
             meta.alignment = .centerY
             meta.spacing = 8
             stack.addArrangedSubview(meta)
-            var stats = ""
-            if m.effectivePower > 0 { stats += "\(L("move.power")) \(m.effectivePower)   " }
-            stats += "\(L("move.accuracy")) \(m.accuracyText)"
+            let stats = "\(L("move.power")) \(m.powerText)   \(L("move.accuracy")) \(m.accuracyText)"
             stack.addArrangedSubview(monoLabel(stats, 11, .medium))
             if let d = m.localizedDesc, !d.isEmpty {
                 let desc = NSTextField(wrappingLabelWithString: d)

@@ -85,7 +85,8 @@ final class PromptCenterWin {
         var desc: String? = nil
         if let m = GameData.moves[moveId] {
             subtitle += "  ·  \(m.type ?? "—")"
-            if m.effectivePower > 0 { subtitle += "  \(L("move.power")) \(m.effectivePower)" }
+            if !m.localizedCategory.isEmpty { subtitle += " \(m.localizedCategory)" }
+            subtitle += "  \(L("move.power")) \(m.powerText)"
             subtitle += "  \(L("move.accuracy")) \(m.accuracyText)"
             desc = m.localizedDesc
         }

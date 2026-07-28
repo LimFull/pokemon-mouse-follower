@@ -58,6 +58,9 @@
 "learn.title" = "新しいわざをおぼえる？";
 "learn.skip" = "おぼえない";
 "move.power" = "威力";
+"move.class.physical" = "物理";
+"move.class.special" = "特殊";
+"move.class.status" = "変化";
 "evo.suffix" = " しんか！";
 
 "pokemon.001" = "フシギダネ";

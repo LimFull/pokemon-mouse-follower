@@ -150,6 +150,19 @@ struct MoveData: Codable {
     /// (mirrors the battle engine's 1...100 check).
     var accuracyText: String { (1...100).contains(effectiveAccuracy) ? "\(effectiveAccuracy)%" : "—" }
 
+    /// "80" for a damaging move, "—" for one without base power (Status & co)
+    /// — the power field stays visible either way (user report).
+    var powerText: String { effectivePower > 0 ? "\(effectivePower)" : "—" }
+
+    /// Localized damage class: `move.class.<physical|special|status>` from
+    /// *.strings, else the raw English JSON value.
+    var localizedCategory: String {
+        guard let category, !category.isEmpty else { return "" }
+        let key = "move.class.\(category.lowercased())"
+        let loc = L(key)
+        return loc == key ? category : loc
+    }
+
     /// Effective % chance to inflict `ailment` on a hit (status moves: always).
     var effectiveAilmentChance: Int {
         guard ailment != nil else { return 0 }

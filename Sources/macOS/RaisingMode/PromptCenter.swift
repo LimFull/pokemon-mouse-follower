@@ -59,7 +59,8 @@ final class PromptCenter: NSObject {
         var moveType: String? = nil
         if let m = GameData.moves[moveId] {
             moveType = m.type            // rendered as the settings-style badge
-            if m.effectivePower > 0 { subtitle += "  ·  \(L("move.power")) \(m.effectivePower)" }
+            if !m.localizedCategory.isEmpty { subtitle += "  ·  \(m.localizedCategory)" }
+            subtitle += "  ·  \(L("move.power")) \(m.powerText)"
             subtitle += "  \(L("move.accuracy")) \(m.accuracyText)"
             desc = m.localizedDesc
         }

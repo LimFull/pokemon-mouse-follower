@@ -58,6 +58,9 @@
 "learn.title" = "새 기술을 배울까요?";
 "learn.skip" = "안 배우기";
 "move.power" = "위력";
+"move.class.physical" = "물리";
+"move.class.special" = "특수";
+"move.class.status" = "변화";
 "evo.suffix" = " 진화!";
 
 "pokemon.001" = "이상해씨";

@@ -596,8 +596,8 @@ final class RaisingPanelWin {
                         }
                         y += 24
                         if expandedTM == number, let m = tm.move {
-                            var meta = "\(m.type ?? "—")  \(m.category ?? "")"
-                            if m.effectivePower > 0 { meta += "  \(L("move.power")) \(m.effectivePower)" }
+                            var meta = "\(m.type ?? "—")  \(m.localizedCategory)"
+                            meta += "  \(L("move.power")) \(m.powerText)"
                             meta += "  \(L("move.accuracy")) \(m.accuracyText)"
                             label(meta, x: 48, y: y, w: RaisingPanelWin.contentWidth - 48,
                                   mono: true, small: true)
@@ -754,8 +754,8 @@ final class RaisingPanelWin {
             }
             y += 26
             if expandedMove == id, let m = GameData.moves[id] {
-                var meta = "\(m.type ?? "—")  \(m.category ?? "")"
-                if m.effectivePower > 0 { meta += "  \(L("move.power")) \(m.effectivePower)" }
+                var meta = "\(m.type ?? "—")  \(m.localizedCategory)"
+                meta += "  \(L("move.power")) \(m.powerText)"
                 meta += "  \(L("move.accuracy")) \(m.accuracyText)"
                 label(meta, x: 16, y: y, w: RaisingPanelWin.contentWidth - 16, mono: true, small: true)
                 y += 20

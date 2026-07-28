@@ -58,6 +58,9 @@
 "learn.title" = "Learn a new move?";
 "learn.skip" = "Don't learn";
 "move.power" = "Power";
+"move.class.physical" = "Physical";
+"move.class.special" = "Special";
+"move.class.status" = "Status";
 "evo.suffix" = " evolved!";
 
 "detail.bag" = "Bag";
