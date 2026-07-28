@@ -99,6 +99,7 @@ enum DebugCatalog {
                 DebugAction(title: "야생 스폰 (배회)") { spawnWild() },
                 DebugAction(title: "필드 아이템: 랜덤") { spawnItem(nil) },
                 DebugAction(title: "필드 아이템: 몬스터볼") { spawnItem(.pokeBall) },
+                DebugAction(title: "필드 아이템: 기술머신") { spawnItem(.technicalMachine) },
             ]),
             // Switch / EXP-share / evolution-queue test bench: switch mid-
             // battle (defers to the turn boundary), then win — every
@@ -140,6 +141,7 @@ enum DebugCatalog {
                                 .moonStone, .sunStone, .linkCord, .friendCandy] {
             st.addItem(stone, 1)
         }
+        st.addItem(.technicalMachine, 3)   // -> 3 random TMs in the bag
     }
 
     /// Grant EXP through the real growth path (level-ups, move prompts,
@@ -149,7 +151,7 @@ enum DebugCatalog {
         guard st.save.party.indices.contains(idx), amount > 0 else { return }
         let result = st.gainExp(amount, at: idx)
         for moveId in result.pendingMoves {
-            PromptRelay.enqueue(.learnMove(monIndex: idx, moveId: moveId))
+            PromptRelay.enqueue(.learnMove(monIndex: idx, moveId: moveId, consumeTM: nil))
         }
     }
 

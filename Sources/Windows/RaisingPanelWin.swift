@@ -250,6 +250,8 @@ final class RaisingPanelWin {
     private var expandedMove: Int?
     private var bagExpanded = false
     private var expandedBagItem: GameItem?   // accordion row (desc + use UI)
+    private var tmSectionExpanded = false    // 기술머신 bag entry -> owned TM list
+    private var expandedTM: Int?             // TM number showing desc + use UI
     private var rememberExpanded = false     // move-reminder disclosure (detail)
     private var rememberChoices: [Int] = []  // move ids behind the LISTBOX rows
     private var rememberListBox: HWND?
@@ -498,6 +500,7 @@ final class RaisingPanelWin {
         // Bag (collapsible; header always visible).
         y += 10
         let total = GameItem.allCases.reduce(0) { $0 + state.itemCount($1) }
+            + state.ownedTMs.count
         let arrow = bagExpanded ? "▾" : "▸"
         button("🎒 \(L("detail.bag"))  ·  \(total)  \(arrow)", x: 0, y: y, w: 200, h: 24) { [weak self] in
             self?.bagExpanded.toggle()
@@ -514,7 +517,8 @@ final class RaisingPanelWin {
                   h: 30, mono: true, small: true)
             y += 36
             let bag = GameItem.allCases.filter { state.itemCount($0) > 0 }
-            if bag.isEmpty {
+            let tmGroups = state.groupedTMs
+            if bag.isEmpty && tmGroups.isEmpty {
                 label("—", x: 10, y: y, w: 60, mono: true)
                 y += 22
             }
@@ -551,7 +555,9 @@ final class RaisingPanelWin {
                         for (i, mon) in state.party.enumerated() where state.canUseItem(item, at: i) {
                             let name = Characters.displayName(dex: mon.dex)
                             let w = max(56.0, Double(name.count) * 9 + 18)
-                            if x + w > RaisingPanelWin.contentWidth { break }   // narrow panel: first fits
+                            // A long party wraps to a fresh row instead of
+                            // dropping its tail members (user report).
+                            if x + w > RaisingPanelWin.contentWidth { x = 80.0; y += 28 }
                             button(name, x: x, y: y, w: w, h: 24) { [weak self] in
                                 _ = RaisingState.shared.useItem(item, at: i)
                                 self?.rebuild()
@@ -561,6 +567,72 @@ final class RaisingPanelWin {
                         y += 28
                     }
                     y += 2
+                }
+            }
+            // Technical machines (macOS mirror): one bag entry expanding into
+            // the owned-TM list; each TM expands again into the move's info
+            // and the teach buttons. No scroll — the Windows bag grows the
+            // panel (file-header note), same as the item rows above.
+            if !tmGroups.isEmpty {
+                well(renderItemIcon(.technicalMachine, box: Int(Double(px(18)))),
+                     x: 10, y: y, w: 18, h: 18)
+                let arrow = tmSectionExpanded ? "▾" : "▸"
+                button("\(GameItem.technicalMachine.displayName)  ×\(state.ownedTMs.count)  \(arrow)",
+                       x: 34, y: y - 2, w: 246, h: 22) { [weak self] in
+                    self?.tmSectionExpanded.toggle()
+                    self?.rebuild()
+                }
+                y += 24
+                if tmSectionExpanded {
+                    for (number, count) in tmGroups {
+                        guard let tm = TMCatalog.byNumber[number] else { continue }
+                        let arrow = expandedTM == number ? "▾" : "▸"
+                        let qty = count > 1 ? "  ×\(count)" : ""
+                        button("\(tm.label)  \(tm.displayName)\(qty)  \(arrow)",
+                               x: 34, y: y, w: 246, h: 20, small: true) { [weak self] in
+                            guard let self else { return }
+                            self.expandedTM = self.expandedTM == number ? nil : number
+                            self.rebuild()
+                        }
+                        y += 24
+                        if expandedTM == number, let m = tm.move {
+                            var meta = "\(m.type ?? "—")  \(m.category ?? "")"
+                            if m.effectivePower > 0 { meta += "  \(L("move.power")) \(m.effectivePower)" }
+                            meta += "  \(L("move.accuracy")) \(m.accuracyText)"
+                            label(meta, x: 48, y: y, w: RaisingPanelWin.contentWidth - 48,
+                                  mono: true, small: true)
+                            y += 18
+                            if let d = m.localizedDesc, !d.isEmpty {
+                                let descW = RaisingPanelWin.contentWidth - 48
+                                let h = Double(estimatedWrappedLines(d, width: descW)) * 15 + 2
+                                label(d, x: 48, y: y, w: descW, h: h, small: true)
+                                y += h + 4
+                            }
+                            if state.party.indices.contains(where: { state.canUseTM(number, at: $0) }) {
+                                label(L("bag.use"), x: 48, y: y + 4, w: 44, mono: true, small: true)
+                                var x = 94.0
+                                for (i, mon) in state.party.enumerated()
+                                where state.canUseTM(number, at: i) {
+                                    let name = Characters.displayName(dex: mon.dex)
+                                    let w = max(56.0, Double(name.count) * 9 + 18)
+                                    // Wrap to a fresh row instead of dropping
+                                    // the tail members (user report).
+                                    if x + w > RaisingPanelWin.contentWidth { x = 94.0; y += 28 }
+                                    button(name, x: x, y: y, w: w, h: 24) { [weak self] in
+                                        RaisingState.shared.useTM(number, at: i)
+                                        self?.rebuild()
+                                    }
+                                    x += w + 6
+                                }
+                                y += 28
+                            } else {
+                                label(L("tm.nobody"), x: 48, y: y,
+                                      w: RaisingPanelWin.contentWidth - 48, mono: true, small: true)
+                                y += 20
+                            }
+                            y += 2
+                        }
+                    }
                 }
             }
             y += 4

@@ -11,6 +11,7 @@ enum GameItem: Int, CaseIterable, Codable {
     case fireStone = 30, thunderStone = 31, waterStone = 32
     case leafStone = 33, moonStone = 34, sunStone = 35
     case linkCord = 40, friendCandy = 41
+    case technicalMachine = 50
 
     var nameKey: String {
         switch self {
@@ -28,6 +29,7 @@ enum GameItem: Int, CaseIterable, Codable {
         case .sunStone: return "item.sunstone"
         case .linkCord: return "item.linkcord"
         case .friendCandy: return "item.friendcandy"
+        case .technicalMachine: return "item.tm"
         }
     }
     var displayName: String { L(nameKey) }
@@ -76,6 +78,7 @@ enum GameItem: Int, CaseIterable, Codable {
         case .fireStone, .thunderStone, .waterStone, .leafStone, .moonStone, .sunStone: return 2
         case .linkCord: return 5
         case .friendCandy: return 7
+        case .technicalMachine: return 6
         }
     }
 

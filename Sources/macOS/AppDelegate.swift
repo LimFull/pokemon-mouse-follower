@@ -70,7 +70,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Debug: preview the on-overlay prompts (C1) without earning them.
         if ProcessInfo.processInfo.environment["PMF_TEST_PROMPT"] != nil,
            let mon = RaisingState.shared.active {
-            PromptCenter.shared.enqueue(.learnMove(monIndex: 0, moveId: mon.moves.first ?? 154))
+            PromptCenter.shared.enqueue(.learnMove(monIndex: 0, moveId: mon.moves.first ?? 154,
+                                                   consumeTM: nil))
             PromptCenter.shared.enqueue(.fullParty(captured: mon))
         }
     }

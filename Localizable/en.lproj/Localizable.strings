@@ -78,6 +78,8 @@
 "item.sunstone.desc" = "Makes certain Pokémon evolve with solar energy.";
 "item.linkcord.desc" = "Evolves Pokémon that evolve by trading.";
 "item.friendcandy.desc" = "Evolves Pokémon that evolve by friendship.";
+"item.tm.desc" = "Teaches a new move to a compatible Pokémon. Disappears after one use.";
+"tm.nobody" = "No party member can learn this right now";
 "bag.capture.caption" = "When on, a ball flies automatically once the wild is weakened (max 3 per battle)";
 "bag.use" = "Use on:";
 "bag.throw" = "Throw (spends this turn)";
@@ -95,6 +97,7 @@
 "item.sunstone" = "Sun Stone";
 "item.linkcord" = "Link Cord";
 "item.friendcandy" = "Friend Candy";
+"item.tm" = "Technical Machine";
 "capture.caught" = " was caught!";
 "label.encounter" = "Wild encounter interval";
 "label.uiscale" = "UI scale";

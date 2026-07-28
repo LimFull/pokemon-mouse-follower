@@ -34,6 +34,15 @@ func runCoreSelftestsIfRequested() {
     check(GameData.moves.count > 500, "moves.json loaded")
     check(TypeChart.chart.count >= 17, "typechart.json loaded")
 
+    // TM catalog (Gen 4 machines, tm.json).
+    print("TMCatalog: tms=\(TMCatalog.byNumber.count) learnsets=\(TMCatalog.learnsets.count)")
+    check(TMCatalog.byNumber.count == 92, "tm.json TM list loaded (92)")
+    check(TMCatalog.all.allSatisfy { GameData.moves[$0.moveId] != nil },
+          "every TM maps to a known move")
+    check(TMCatalog.learnsets.count == 251, "tm.json learnsets loaded (251)")
+    check(TMCatalog.canLearn(dex: 25, tm: 24), "Pikachu learns TM24 Thunderbolt")
+    check(TMCatalog.learnsets[129]?.isEmpty == true, "Magikarp learns no TMs")
+
     // Raising state: new game, growth, L16 evolution.
     let st = RaisingState.shared
     st.reset()
@@ -62,6 +71,21 @@ func runCoreSelftestsIfRequested() {
         check(unresolved.isEmpty, "battle log resolves all keys (\(logs.count) lines)")
     } else {
         check(false, "battlers construct")
+    }
+
+    // TM teach flow: a granted TM06 (Toxic) replaces a move through the same
+    // learnMove path the prompt buttons use, and is consumed on the learn.
+    if let tm6 = TMCatalog.byNumber[6], let mon = st.active {
+        st.addTM(6)
+        check(st.ownedTMs == [6], "addTM grants TM06")
+        check(st.canUseTM(6, at: 0) == (TMCatalog.canLearn(dex: mon.dex, tm: 6)
+                                        && !mon.moves.contains(tm6.moveId)),
+              "canUseTM gates on species learnset + known moves")
+        st.learnMove(tm6.moveId, replacing: 0, at: 0, consumingTM: 6)
+        check(st.party[0].moves.first == tm6.moveId, "TM06 taught via replace")
+        check(st.ownedTMs.isEmpty, "TM06 consumed on learn")
+    } else {
+        check(false, "TM06 present in catalog")
     }
 
     // Save landed in the scratch directory.

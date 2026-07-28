@@ -112,6 +112,8 @@ struct RaisingSave: Codable {
     var items: [Int: Int] = [:]        // itemId -> count
     var lastHealDay: String? = nil     // local yyyy-MM-dd of last daily heal (D23)
     var ballsEnabled: Bool? = nil      // throw balls in battle (nil = off)
+    var tms: [Int]? = nil              // owned TM numbers, acquisition order
+                                       // (duplicates allowed; nil = pre-TM save)
 }
 
 /// Owns the raising-mode save: load/persist, starter setup, party ops, daily heal.
@@ -412,10 +414,14 @@ final class RaisingState {
     /// Resolve a queued move: replace the move at `slot` (0–3) with `moveId`,
     /// or pass slot = nil to decline learning it (#5). `index` targets a
     /// specific party member (default: the active one).
-    func learnMove(_ moveId: Int, replacing slot: Int?, at index: Int? = nil) {
+    /// consumingTM: the bag TM that teaches this move — consumed only when a
+    /// replace actually happens (decline keeps the TM, Gen 4 rule).
+    func learnMove(_ moveId: Int, replacing slot: Int?, at index: Int? = nil,
+                   consumingTM tmNumber: Int? = nil) {
         let i = index ?? save.activeIndex
         guard save.party.indices.contains(i) else { return }
         if let slot, save.party[i].moves.indices.contains(slot) {
+            if let tmNumber, !consumeTM(tmNumber) { return }
             save.party[i].moves[slot] = moveId
             // The forgotten move's OFF toggle must not linger (or shadow the
             // same move if relearned later). Snapshot the moves first: the
@@ -474,7 +480,7 @@ final class RaisingState {
             persist()
             notifyChanged()
         } else {
-            PromptRelay.enqueue(.learnMove(monIndex: index, moveId: moveId))
+            PromptRelay.enqueue(.learnMove(monIndex: index, moveId: moveId, consumeTM: nil))
         }
     }
 
@@ -505,6 +511,18 @@ final class RaisingState {
     func itemCount(_ item: GameItem) -> Int { save.items[item.rawValue] ?? 0 }
 
     func addItem(_ item: GameItem, _ n: Int = 1) {
+        // A picked-up TM item is a surprise bag: it lands as n random
+        // technical machines, never as an item-count entry.
+        if item == .technicalMachine {
+            for _ in 0..<n {
+                if let number = TMCatalog.randomNumber() {
+                    save.tms = (save.tms ?? []) + [number]
+                }
+            }
+            persist()
+            notifyChanged()
+            return
+        }
         save.items[item.rawValue, default: 0] += n
         persist()
         notifyChanged()
@@ -518,6 +536,64 @@ final class RaisingState {
         if save.items[item.rawValue] == 0 { save.items.removeValue(forKey: item.rawValue) }
         persist()
         return true
+    }
+
+    // MARK: technical machines (Gen 4 TMs, user feature)
+
+    /// Owned TM numbers in acquisition order (duplicates allowed).
+    var ownedTMs: [Int] { save.tms ?? [] }
+
+    /// Bag view: distinct TM numbers ascending, with owned counts.
+    var groupedTMs: [(number: Int, count: Int)] {
+        Dictionary(grouping: ownedTMs, by: { $0 })
+            .map { (number: $0.key, count: $0.value.count) }
+            .sorted { $0.number < $1.number }
+    }
+
+    /// Grant a specific TM (debug/selftest; field pickups roll a random one
+    /// through addItem).
+    func addTM(_ number: Int) {
+        guard TMCatalog.byNumber[number] != nil else { return }
+        save.tms = (save.tms ?? []) + [number]
+        persist()
+        notifyChanged()
+    }
+
+    /// Remove one copy of TM `number` from the bag; false if none owned.
+    @discardableResult
+    func consumeTM(_ number: Int) -> Bool {
+        guard var owned = save.tms, let i = owned.firstIndex(of: number) else { return false }
+        owned.remove(at: i)
+        save.tms = owned.isEmpty ? nil : owned
+        persist()
+        return true
+    }
+
+    /// Whether TM `number` could teach its move to the member at `index`:
+    /// owned, the species' Gen 4 machine learnset includes it, and the move
+    /// isn't already known.
+    func canUseTM(_ number: Int, at index: Int) -> Bool {
+        guard save.party.indices.contains(index),
+              ownedTMs.contains(number),
+              let tm = TMCatalog.byNumber[number] else { return false }
+        let mon = save.party[index]
+        return TMCatalog.canLearn(dex: mon.dex, tm: number) && !mon.moves.contains(tm.moveId)
+    }
+
+    /// Teach TM `number` to the member at `index`: straight into a free slot
+    /// (consumed immediately), or through the level-up replace prompt — the
+    /// TM is only consumed when a move is actually forgotten for it.
+    func useTM(_ number: Int, at index: Int) {
+        guard canUseTM(number, at: index), let tm = TMCatalog.byNumber[number] else { return }
+        if save.party[index].moves.count < 4 {
+            guard consumeTM(number) else { return }
+            save.party[index].moves.append(tm.moveId)
+            persist()
+            notifyChanged()
+        } else {
+            PromptRelay.enqueue(.learnMove(monIndex: index, moveId: tm.moveId,
+                                           consumeTM: number))
+        }
     }
 
     // MARK: item use on a mon (Phase 3c — D12 potions/revive, C3/D8-1 evolution)

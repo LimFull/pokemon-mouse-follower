@@ -9,7 +9,9 @@
 import Foundation
 
 enum OverlayPrompt {
-    case learnMove(monIndex: Int, moveId: Int)
+    /// consumeTM: the bag TM (its number) that taught this move — consumed
+    /// only when the player actually replaces a move, kept on "skip".
+    case learnMove(monIndex: Int, moveId: Int, consumeTM: Int?)
     case fullParty(captured: OwnedPokemon)
 }
 

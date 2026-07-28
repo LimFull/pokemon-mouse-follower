@@ -330,6 +330,8 @@
 "item.sunstone.desc" = "たいようの エネルギーで しんかさせる いし。";
 "item.linkcord.desc" = "つうしんこうかんで しんかする ポケモンを しんかさせる。";
 "item.friendcandy.desc" = "なかよしどで しんかする ポケモンを しんかさせる。";
+"item.tm.desc" = "ポケモンに あたらしい わざを おぼえさせる マシン。1かい つかうと なくなる。";
+"tm.nobody" = "いま おぼえられる ポケモンが いない";
 "bag.capture.caption" = "ONにすると あいてが よわったとき じどうで ボールを なげます (1バトル最大3個)";
 "bag.use" = "つかう:";
 "bag.throw" = "なげる (このターンを つかう)";
@@ -347,6 +349,7 @@
 "item.sunstone" = "たいようのいし";
 "item.linkcord" = "つながりのヒモ";
 "item.friendcandy" = "なかよしキャンディ";
+"item.tm" = "わざマシン";
 "capture.caught" = "を捕まえた！";
 "label.encounter" = "野生ポケモン出現間隔";
 "label.uiscale" = "UI倍率";

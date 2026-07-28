@@ -1527,7 +1527,7 @@ final class BattleController: LiveBattleBridge {
             // A 5th move needs a replace decision — on-overlay prompt (C1/#5),
             // benched participants included, in the same announce order.
             for moveId in growth.pendingMoves {
-                PromptRelay.enqueue(.learnMove(monIndex: idx, moveId: moveId))
+                PromptRelay.enqueue(.learnMove(monIndex: idx, moveId: moveId, consumeTM: nil))
             }
         }
     }

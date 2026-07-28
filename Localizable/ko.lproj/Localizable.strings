@@ -330,6 +330,8 @@
 "item.sunstone.desc" = "태양의 힘으로 특정 포켓몬을 진화시킨다.";
 "item.linkcord.desc" = "통신 교환으로 진화하는 포켓몬을 진화시킨다.";
 "item.friendcandy.desc" = "친밀도로 진화하는 포켓몬을 진화시킨다.";
+"item.tm.desc" = "포켓몬에게 새 기술을 가르치는 기계. 1회 사용하면 사라진다.";
+"tm.nobody" = "지금 배울 수 있는 포켓몬이 없다";
 "bag.capture.caption" = "켜두면 배틀 중 상대가 약해졌을 때 자동으로 볼을 던집니다 (배틀당 최대 3개)";
 "bag.use" = "사용:";
 "bag.throw" = "던지기 (이번 턴에 볼을 던진다)";
@@ -347,6 +349,7 @@
 "item.sunstone" = "태양의돌";
 "item.linkcord" = "연결의끈";
 "item.friendcandy" = "우정의사탕";
+"item.tm" = "기술머신";
 "capture.caught" = "를(을) 잡았다!";
 "label.encounter" = "야생 포켓몬 출현 간격";
 "label.uiscale" = "UI 배율";

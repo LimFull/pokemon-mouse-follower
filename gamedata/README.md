@@ -22,6 +22,9 @@ rom-extract/.venv/bin/python rom-extract/build_gamedata.py
   본가 위력/명중률(`power_main`/`accuracy_main`)은 **5세대 값 고정**(`fetch_gen5_values.py` —
   EoS 학습셋 시대와 맞추고 거품20/물대포40 같은 구분 유지; `accuracy_main` 0 = 반드시 명중,
   잠재파워는 60 고정 예외).
+- **`tm.json`** — 4세대 기술머신(TM01–92). `tms`: TM 번호 → move_id,
+  `learnsets`: 도감번호 → 배울 수 있는 TM 번호 목록 (PokeAPI DPPt/HGSS 머신 학습셋,
+  `fetch_tm.py`로 재생성).
 
 ## 정책
 

@@ -35,7 +35,8 @@ final class PromptCenter: NSObject {
         let p = queue.removeFirst()
         current = p
         switch p {
-        case .learnMove(let monIndex, let moveId): showLearnMove(monIndex: monIndex, moveId: moveId)
+        case .learnMove(let monIndex, let moveId, let tm):
+            showLearnMove(monIndex: monIndex, moveId: moveId, consumeTM: tm)
         case .fullParty(let mon): showFullParty(captured: mon)
         }
     }
@@ -48,11 +49,12 @@ final class PromptCenter: NSObject {
         showNextIfIdle()
     }
 
-    private func showLearnMove(monIndex: Int, moveId: Int) {
+    private func showLearnMove(monIndex: Int, moveId: Int, consumeTM: Int? = nil) {
         guard RaisingState.shared.party.indices.contains(monIndex) else { dismiss(); return }
         let mon = RaisingState.shared.party[monIndex]
         let newName = GameData.moves[moveId]?.displayName ?? "Move \(moveId)"
         var subtitle = Characters.displayName(dex: mon.dex)
+        if let consumeTM { subtitle = String(format: "TM%02d", consumeTM) + "  ·  " + subtitle }
         var desc: String? = nil
         var moveType: String? = nil
         if let m = GameData.moves[moveId] {
@@ -63,7 +65,8 @@ final class PromptCenter: NSObject {
         }
         var buttons: [(String, () -> Void)] = mon.moves.enumerated().map { (slot, id) in
             ("→ \(GameData.moves[id]?.displayName ?? "Move \(id)")", {
-                RaisingState.shared.learnMove(moveId, replacing: slot, at: monIndex)
+                RaisingState.shared.learnMove(moveId, replacing: slot, at: monIndex,
+                                              consumingTM: consumeTM)
             })
         }
         buttons.append((L("learn.skip"), {

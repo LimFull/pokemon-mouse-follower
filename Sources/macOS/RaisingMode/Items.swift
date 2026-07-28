@@ -103,6 +103,18 @@ extension GameItem {
             ctx.fillEllipse(in: CGRect(x: 2, y: 2, width: 12, height: 12))
             fill(NSColor(srgbRed: 1.0, green: 0.80, blue: 0.88, alpha: 1))
             ctx.fillEllipse(in: CGRect(x: 5, y: 6, width: 5, height: 5))
+        case .technicalMachine:
+            // Gen 4 TM disc: silver CD with a shine and a center hole.
+            fill(NSColor(srgbRed: 0.72, green: 0.75, blue: 0.82, alpha: 1))
+            ctx.fillEllipse(in: r)
+            fill(NSColor(srgbRed: 0.55, green: 0.70, blue: 0.95, alpha: 0.8))
+            ctx.saveGState()
+            ctx.clip(to: CGRect(x: 8, y: 8, width: 8, height: 8))   // upper-right sheen
+            ctx.fillEllipse(in: r)
+            ctx.restoreGState()
+            fill(NSColor(white: 0.95, alpha: 1)); ctx.fillEllipse(in: CGRect(x: 6, y: 6, width: 4, height: 4))
+            ctx.setStrokeColor(NSColor(white: 0.35, alpha: 1).cgColor)
+            ctx.strokeEllipse(in: CGRect(x: 6, y: 6, width: 4, height: 4))
         }
         return ctx.makeImage()
     }

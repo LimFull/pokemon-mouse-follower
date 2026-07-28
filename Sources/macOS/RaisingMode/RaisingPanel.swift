@@ -16,6 +16,10 @@ final class RaisingPanelView: NSView {
     private var expandedMove: Int?         // move id whose description is expanded
     private var bagExpanded = false        // bag card disclosure state
     private var expandedBagItem: GameItem?  // accordion row showing desc + use UI
+    private var tmSectionExpanded = false   // 기술머신 bag entry -> owned TM list
+    private var expandedTM: Int?            // TM number showing desc + use UI
+    private var bagScrollView: NSScrollView?   // live bag list scroller
+    private var bagScrollOffset: CGFloat = 0   // survives the rebuild (user report)
     private var rememberExpanded = false    // move-reminder disclosure (detail)
     private var starterPopup: NSPopUpButton?
 
@@ -71,6 +75,11 @@ final class RaisingPanelView: NSView {
     func refresh() {
         RaisingState.shared.timedReviveIfNeeded()
         RaisingState.shared.dailyHealIfNeeded()
+        // The rebuild recreates the bag scroller from scratch — remember how
+        // far it was scrolled so expanding a row doesn't jump the list back
+        // to the top (user report).
+        if let sv = bagScrollView { bagScrollOffset = sv.contentView.bounds.origin.y }
+        bagScrollView = nil
         subviews.forEach { $0.removeFromSuperview() }
 
         let root = NSStackView()
@@ -272,6 +281,7 @@ final class RaisingPanelView: NSView {
 
     private func bagHeader() -> NSButton {
         let total = GameItem.allCases.reduce(0) { $0 + RaisingState.shared.itemCount($1) }
+            + RaisingState.shared.ownedTMs.count
         let b = NSButton(title: "", target: self, action: #selector(bagToggled))
         b.isBordered = false
         b.alignment = .left
@@ -338,13 +348,28 @@ final class RaisingPanelView: NSView {
         stack.edgeInsets = NSEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
         stack.translatesAutoresizingMaskIntoConstraints = false
         let bag = GameItem.allCases.filter { RaisingState.shared.itemCount($0) > 0 }
-        if bag.isEmpty {
+        let tmGroups = RaisingState.shared.groupedTMs
+        if bag.isEmpty && tmGroups.isEmpty {
             stack.addArrangedSubview(monoLabel("—", 12, .regular))
         }
         for item in bag {
             stack.addArrangedSubview(bagRow(item, count: RaisingState.shared.itemCount(item)))
             if expandedBagItem == item {
                 stack.addArrangedSubview(bagExpansion(item))
+            }
+        }
+        // Technical machines (user feature): one bag entry that expands into
+        // the owned-TM list — each TM expands again into the move's info and
+        // the teach buttons. The bag's scroll view keeps long lists in check.
+        if !tmGroups.isEmpty {
+            stack.addArrangedSubview(tmHeaderRow(total: RaisingState.shared.ownedTMs.count))
+            if tmSectionExpanded {
+                for (number, count) in tmGroups {
+                    stack.addArrangedSubview(tmRow(number, count: count))
+                    if expandedTM == number {
+                        stack.addArrangedSubview(tmExpansion(number))
+                    }
+                }
             }
         }
         let doc = FlippedView()
@@ -365,7 +390,15 @@ final class RaisingPanelView: NSView {
         scroll.documentView = doc
         card.addSubview(scroll)
 
-        let listH = min(expandedBagItem == nil ? 150 : 230, contentH)
+        let expandedSomething = expandedBagItem != nil || tmSectionExpanded
+        let listH = min(expandedSomething ? 230 : 150, contentH)
+        // Restore the pre-rebuild scroll position (clamped to the new content).
+        bagScrollView = scroll
+        let offset = min(bagScrollOffset, max(0, contentH - listH))
+        if offset > 0 {
+            scroll.contentView.scroll(to: NSPoint(x: 0, y: offset))
+            scroll.reflectScrolledClipView(scroll.contentView)
+        }
         NSLayoutConstraint.activate([
             card.widthAnchor.constraint(equalToConstant: Self.contentWidth),
             toggle.topAnchor.constraint(equalTo: card.topAnchor, constant: 9),
@@ -394,6 +427,33 @@ final class RaisingPanelView: NSView {
               let item = GameItem(rawValue: tag) else { return }
         expandedBagItem = expandedBagItem == item ? nil : item
         refresh()
+    }
+
+    /// Left-aligned rows of `views`, wrapping when a row would pass
+    /// `maxWidth` — a long party used to run off the sideways scroller and
+    /// hide its tail members (user report); now it stacks instead.
+    private func wrapRows(_ views: [NSView], maxWidth: CGFloat, spacing: CGFloat = 5) -> NSStackView {
+        let col = NSStackView()
+        col.orientation = .vertical
+        col.alignment = .leading
+        col.spacing = 4
+        var row: NSStackView?
+        var x: CGFloat = 0
+        for v in views {
+            let w = v.fittingSize.width
+            if row == nil || x + w > maxWidth {
+                let r = NSStackView()
+                r.orientation = .horizontal
+                r.alignment = .centerY
+                r.spacing = spacing
+                col.addArrangedSubview(r)
+                row = r
+                x = 0
+            }
+            row?.addArrangedSubview(v)
+            x += w + spacing
+        }
+        return col
     }
 
     /// Accordion under a tapped bag row: the item's description, then the
@@ -431,10 +491,7 @@ final class RaisingPanelView: NSView {
             // Party targets — disabled where the item can't apply.
             let anyTarget = state.party.indices.contains { state.canUseItem(item, at: $0) }
             if anyTarget {
-                let row = NSStackView()
-                row.orientation = .horizontal
-                row.spacing = 5
-                row.addArrangedSubview(monoLabel(L("bag.use"), 11, .medium))
+                var views: [NSView] = [monoLabel(L("bag.use"), 11, .medium)]
                 for (i, mon) in state.party.enumerated() {
                     let b = NSButton(title: Characters.displayName(dex: mon.dex),
                                      target: self, action: #selector(bagUseTapped(_:)))
@@ -443,18 +500,9 @@ final class RaisingPanelView: NSView {
                     b.font = .systemFont(ofSize: 10)
                     b.tag = item.rawValue * 100 + i
                     b.isEnabled = state.canUseItem(item, at: i)
-                    row.addArrangedSubview(b)
+                    views.append(b)
                 }
-                let scroll = NSScrollView()
-                scroll.translatesAutoresizingMaskIntoConstraints = false
-                scroll.hasHorizontalScroller = false
-                scroll.drawsBackground = false
-                scroll.verticalScrollElasticity = .none
-                row.frame = NSRect(origin: .zero, size: row.fittingSize)
-                scroll.documentView = row
-                scroll.heightAnchor.constraint(equalToConstant: row.fittingSize.height + 2).isActive = true
-                scroll.widthAnchor.constraint(equalToConstant: Self.contentWidth - 80).isActive = true
-                box.addArrangedSubview(scroll)
+                box.addArrangedSubview(wrapRows(views, maxWidth: Self.contentWidth - 80))
             }
         }
         return box
@@ -504,6 +552,125 @@ final class RaisingPanelView: NSView {
         row.addGestureRecognizer(NSClickGestureRecognizer(target: self,
                                                           action: #selector(bagRowTapped(_:))))
         return row
+    }
+
+    // MARK: bag UI — technical machines
+
+    /// The bag's "기술머신" line: TM icon + name, owned total, disclosure arrow.
+    private func tmHeaderRow(total: Int) -> NSView {
+        let icon = NSImageView()
+        if let cg = GameItem.technicalMachine.icon {
+            icon.image = NSImage(cgImage: cg, size: NSSize(width: 16, height: 16))
+        }
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.widthAnchor.constraint(equalToConstant: 18).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 18).isActive = true
+        let name = monoLabel(GameItem.technicalMachine.displayName, 12, .medium)
+        let qty = monoLabel("×\(total)", 12, .semibold)
+        qty.textColor = Palette.ink
+        let arrow = monoLabel(tmSectionExpanded ? "▾" : "▸", 10, .regular)
+        arrow.textColor = .secondaryLabelColor
+        let row = NSStackView(views: [icon, name, NSView(), qty, arrow])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 8
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.widthAnchor.constraint(equalToConstant: Self.contentWidth - 44).isActive = true
+        row.addGestureRecognizer(NSClickGestureRecognizer(target: self,
+                                                          action: #selector(tmSectionToggled)))
+        return row
+    }
+
+    @objc private func tmSectionToggled() {
+        tmSectionExpanded.toggle()
+        refresh()
+    }
+
+    /// One owned TM: "TM26  지진", count when duplicated, disclosure arrow.
+    private func tmRow(_ number: Int, count: Int) -> NSView {
+        guard let tm = TMCatalog.byNumber[number] else { return NSView() }
+        let name = monoLabel("\(tm.label)  \(tm.displayName)", 12, .medium)
+        let qty = monoLabel(count > 1 ? "×\(count)" : "", 11, .regular)
+        qty.textColor = .secondaryLabelColor
+        let arrow = monoLabel(expandedTM == number ? "▾" : "▸", 10, .regular)
+        arrow.textColor = .secondaryLabelColor
+        let row = NSStackView(views: [name, NSView(), qty, arrow])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 8
+        row.edgeInsets = NSEdgeInsets(top: 0, left: 26, bottom: 0, right: 0)
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.widthAnchor.constraint(equalToConstant: Self.contentWidth - 44).isActive = true
+        row.identifier = NSUserInterfaceItemIdentifier("tm\(number)")
+        row.addGestureRecognizer(NSClickGestureRecognizer(target: self,
+                                                          action: #selector(tmRowTapped(_:))))
+        return row
+    }
+
+    @objc private func tmRowTapped(_ g: NSClickGestureRecognizer) {
+        guard let raw = g.view?.identifier?.rawValue, raw.hasPrefix("tm"),
+              let number = Int(raw.dropFirst(2)) else { return }
+        expandedTM = expandedTM == number ? nil : number
+        refresh()
+    }
+
+    /// Accordion under a tapped TM: the move's type/stats/description, then
+    /// the teach buttons (enabled only for members whose species can learn it
+    /// and don't already know the move).
+    private func tmExpansion(_ number: Int) -> NSView {
+        let box = NSStackView()
+        box.orientation = .vertical
+        box.alignment = .leading
+        box.spacing = 5
+        box.edgeInsets = NSEdgeInsets(top: 2, left: 40, bottom: 4, right: 8)
+        guard let tm = TMCatalog.byNumber[number], let m = tm.move else { return box }
+
+        let meta = NSStackView(views: [TypeBadge(m.type ?? "Neutral"),
+                                       monoLabel(m.category ?? "", 11, .medium)])
+        meta.orientation = .horizontal
+        meta.alignment = .centerY
+        meta.spacing = 8
+        box.addArrangedSubview(meta)
+        var stats = ""
+        if m.effectivePower > 0 { stats += "\(L("move.power")) \(m.effectivePower)   " }
+        stats += "\(L("move.accuracy")) \(m.accuracyText)"
+        box.addArrangedSubview(monoLabel(stats, 11, .medium))
+        if let d = m.localizedDesc, !d.isEmpty {
+            let desc = NSTextField(wrappingLabelWithString: d)
+            desc.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+            desc.textColor = .secondaryLabelColor
+            desc.preferredMaxLayoutWidth = Self.contentWidth - 96
+            box.addArrangedSubview(desc)
+        }
+
+        let state = RaisingState.shared
+        if state.party.indices.contains(where: { state.canUseTM(number, at: $0) }) {
+            var views: [NSView] = [monoLabel(L("bag.use"), 11, .medium)]
+            for (i, mon) in state.party.enumerated() {
+                let b = NSButton(title: Characters.displayName(dex: mon.dex),
+                                 target: self, action: #selector(tmUseTapped(_:)))
+                b.bezelStyle = .rounded
+                b.controlSize = .small
+                b.font = .systemFont(ofSize: 10)
+                b.tag = number * 100 + i
+                b.isEnabled = state.canUseTM(number, at: i)
+                views.append(b)
+            }
+            box.addArrangedSubview(wrapRows(views, maxWidth: Self.contentWidth - 96))
+        } else {
+            let none = monoLabel(L("tm.nobody"), 11, .regular)
+            none.textColor = .tertiaryLabelColor
+            box.addArrangedSubview(none)
+        }
+        return box
+    }
+
+    @objc private func tmUseTapped(_ sender: NSButton) {
+        let number = sender.tag / 100
+        let idx = sender.tag % 100
+        RaisingState.shared.useTM(number, at: idx)
+        refresh()
     }
 
     @objc private func resetTapped() {
