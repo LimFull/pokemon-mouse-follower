@@ -43,6 +43,15 @@ func runCoreSelftestsIfRequested() {
     check(TMCatalog.canLearn(dex: 25, tm: 24), "Pikachu learns TM24 Thunderbolt")
     check(TMCatalog.learnsets[129]?.isEmpty == true, "Magikarp learns no TMs")
 
+    // Battle text localization (user report): the fixed engine tags and the
+    // float labels must resolve to strings, and a "self "-prefixed stat tag
+    // must parse instead of falling through to the raw-English generic line.
+    check(L("log.tag.taunt") != "log.tag.taunt", "log.tag strings present")
+    check(L("float.tag.taunt") != "float.tag.taunt", "float.tag strings present")
+    check(L("float.super") != "float.super", "float strings present")
+    let selfDrop = BattleController.floatLabel(for: "self SP.ATK -2")
+    check(selfDrop != "self SP.ATK -2", "self stat tag localizes (\(selfDrop))")
+
     // Raising state: new game, growth, L16 evolution.
     let st = RaisingState.shared
     st.reset()

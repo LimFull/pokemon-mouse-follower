@@ -43,7 +43,16 @@ enum BattleLog {
                 add(LF("log.damage", target, String(e.damage)), .resolve)
             }
             if e.statusApplied?.hasPrefix("magnitude ") != true {
-                for line in statusLines(e.statusApplied, name: target) { add(line, .resolve) }
+                // "self "-prefixed stat tags (Overheat & co) hit the ATTACKER:
+                // name the actor and parse the rest as a normal stat tag —
+                // it used to fall through to the raw-English generic line.
+                if let tag = e.statusApplied, tag.hasPrefix("self ") {
+                    for line in statusLines(String(tag.dropFirst("self ".count)), name: actor) {
+                        add(line, .resolve)
+                    }
+                } else {
+                    for line in statusLines(e.statusApplied, name: target) { add(line, .resolve) }
+                }
             }
             if e.fainted { add(LF("log.faint", target), .resolve) }
         case .miss:
@@ -235,6 +244,19 @@ enum BattleLog {
         if s.hasSuffix(" hits!"), let n = Int(s.dropLast(6)) {
             return [LF("log.tag.multihit", String(n))]
         }
+        // Dynamic tags carrying a payload (type/move name/count).
+        if s.hasPrefix("became ") {
+            return [LF("log.tag.became", name, String(s.dropFirst("became ".count)))]
+        }
+        if s.hasPrefix("copied ") {
+            return [LF("log.tag.copied", name, String(s.dropFirst("copied ".count)))]
+        }
+        if s.hasPrefix("stockpiled x") {
+            return [LF("log.tag.stockpile", name, String(s.dropFirst("stockpiled x".count)))]
+        }
+        if s.hasSuffix(" disabled") {
+            return [LF("log.tag.disabled", name, String(s.dropLast(" disabled".count)))]
+        }
         return [LF("log.generic", name, s)]
     }
 
@@ -256,6 +278,35 @@ enum BattleLog {
         "protected": "log.tag.protected",
         "nothing happened": "log.tag.nothing",
         "One-hit KO!": "log.tag.ohko",
+        // Every fixed engine tag (they used to fall through to the raw
+        // English log.generic line — user report).
+        "ATK maxed!": "log.tag.atkmaxed",
+        "DEF wall up": "log.tag.defwall",
+        "SP.DEF wall up": "log.tag.spdefwall",
+        "stats reset": "log.tag.statsreset",
+        "shrouded in mist": "log.tag.mist",
+        "made a wish": "log.tag.wish",
+        "cursed": "log.tag.cursed",
+        "trapped in a nightmare": "log.tag.nightmare",
+        "drowsy": "log.tag.drowsy",
+        "foresaw an attack": "log.tag.foresaw",
+        "perish in 3": "log.tag.perishsong",
+        "copied the foe's stats": "log.tag.copystats",
+        "veiled in water": "log.tag.aquaring",
+        "healing blocked": "log.tag.healblock",
+        "encored": "log.tag.encore",
+        "taunted": "log.tag.taunt",
+        "moves sealed": "log.tag.imprison",
+        "coated": "log.tag.magiccoat",
+        "floating": "log.tag.magnetrise",
+        "getting pumped": "log.tag.focusenergy",
+        "identified": "log.tag.identified",
+        "exposed": "log.tag.exposed",
+        "locked on": "log.tag.lockon",
+        "can't escape!": "log.tag.noescape",
+        "guards swapped": "log.tag.guardswap",
+        "powers swapped": "log.tag.powerswap",
+        "shielded from crits": "log.tag.luckychant",
     ]
 
     private static let statNameKey: [String: String] = [

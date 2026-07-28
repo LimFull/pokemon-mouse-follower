@@ -813,17 +813,91 @@ final class BattleController: LiveBattleBridge {
         }
     }
 
-    /// The moment an ailment is inflicted: (float label, color, status-clip
-    /// key). Keyed by the engine's ailment names carried in statusApplied.
+    /// The moment an ailment is inflicted: (float label key, color, status-
+    /// clip key). Keyed by the engine's ailment names carried in
+    /// statusApplied; labels resolve through L() so floats localize too.
     private static let ailmentLanding: [String: (String, RGBA, String)] = [
-        "paralysis": ("Paralyzed!", RGBA(r: 0.98, g: 0.85, b: 0.25), "paralyzed"),
-        "burn": ("Burned!", RGBA(r: 1.0, g: 0.55, b: 0.25), "burn"),
-        "poison": ("Poisoned!", RGBA(r: 0.75, g: 0.45, b: 0.95), "poison"),
-        "sleep": ("Fell asleep!", RGBA(r: 0.65, g: 0.72, b: 0.95), "asleep"),
-        "freeze": ("Frozen!", RGBA(r: 0.55, g: 0.85, b: 0.95), "frozen"),
-        "confusion": ("Confused!", RGBA(r: 0.9, g: 0.6, b: 0.95), "confused"),
-        "infatuation": ("In love!", RGBA(r: 0.98, g: 0.55, b: 0.72), "infatuated"),
+        "paralysis": ("float.paralyzed", RGBA(r: 0.98, g: 0.85, b: 0.25), "paralyzed"),
+        "burn": ("float.burned", RGBA(r: 1.0, g: 0.55, b: 0.25), "burn"),
+        "poison": ("float.poisoned", RGBA(r: 0.75, g: 0.45, b: 0.95), "poison"),
+        "sleep": ("float.asleep", RGBA(r: 0.65, g: 0.72, b: 0.95), "asleep"),
+        "freeze": ("float.frozen", RGBA(r: 0.55, g: 0.85, b: 0.95), "frozen"),
+        "confusion": ("float.confused", RGBA(r: 0.9, g: 0.6, b: 0.95), "confused"),
+        "infatuation": ("float.inlove", RGBA(r: 0.98, g: 0.55, b: 0.72), "infatuated"),
     ]
+
+    /// Short localized float for the fixed engine tags (they used to float
+    /// as raw English — user report). Sentence-length log text stays in the
+    /// battle log; floats keep to a couple of words.
+    private static let floatTagKey: [String: String] = [
+        "substitute!": "float.tag.substitute",
+        "transformed!": "float.tag.transformed",
+        "seeded": "float.tag.seeded",
+        "protected": "float.tag.protected",
+        "nothing happened": "float.tag.nothing",
+        "One-hit KO!": "float.tag.ohko",
+        "bonded fates": "float.tag.bondedfates",
+        "ATK maxed!": "float.tag.atkmaxed",
+        "DEF wall up": "float.tag.defwall",
+        "SP.DEF wall up": "float.tag.spdefwall",
+        "stats reset": "float.tag.statsreset",
+        "shrouded in mist": "float.tag.mist",
+        "made a wish": "float.tag.wish",
+        "cursed": "float.tag.cursed",
+        "trapped in a nightmare": "float.tag.nightmare",
+        "drowsy": "float.tag.drowsy",
+        "foresaw an attack": "float.tag.foresaw",
+        "perish in 3": "float.tag.perishsong",
+        "copied the foe's stats": "float.tag.copystats",
+        "veiled in water": "float.tag.aquaring",
+        "healing blocked": "float.tag.healblock",
+        "encored": "float.tag.encore",
+        "taunted": "float.tag.taunt",
+        "moves sealed": "float.tag.imprison",
+        "coated": "float.tag.magiccoat",
+        "floating": "float.tag.magnetrise",
+        "getting pumped": "float.tag.focusenergy",
+        "identified": "float.tag.identified",
+        "exposed": "float.tag.exposed",
+        "locked on": "float.tag.lockon",
+        "can't escape!": "float.tag.noescape",
+        "guards swapped": "float.tag.guardswap",
+        "powers swapped": "float.tag.powerswap",
+        "shielded from crits": "float.tag.luckychant",
+    ]
+
+    /// Localize a mechanic/stat tag for the float: stat stages render as
+    /// "방어 -1"-style compact deltas, fixed tags map through floatTagKey,
+    /// payload tags (disable/copy/conversion/stockpile) format their key.
+    /// Unmapped tags float raw, same as before.
+    static func floatLabel(for tag: String) -> String {
+        let body = tag.hasPrefix("self ") ? String(tag.dropFirst("self ".count)) : tag
+        let changes = statChanges(in: body)
+        if !changes.isEmpty {
+            return changes.map { stat, delta in
+                let key = "log.statname." + stat.label.lowercased()
+                    .replacingOccurrences(of: ".", with: "")
+                return "\(L(key)) \(delta > 0 ? "+" : "")\(delta)"
+            }.joined(separator: "  ")
+        }
+        if let key = floatTagKey[body] { return L(key) }
+        if body.hasSuffix(" hits!"), let n = Int(body.dropLast(6)) {
+            return String(format: L("log.tag.multihit"), String(n))
+        }
+        if body.hasSuffix(" disabled") {
+            return String(format: L("float.tag.disabled"), String(body.dropLast(" disabled".count)))
+        }
+        if body.hasPrefix("copied ") {
+            return String(format: L("float.tag.copied"), String(body.dropFirst("copied ".count)))
+        }
+        if body.hasPrefix("became ") {
+            return String(format: L("float.tag.became"), String(body.dropFirst("became ".count)))
+        }
+        if body.hasPrefix("stockpiled x") {
+            return String(format: L("float.tag.stockpile"), String(body.dropFirst("stockpiled x".count)))
+        }
+        return tag
+    }
 
     /// Floating combat tag over the defender at impact: "Miss"/"No Effect" on
     /// a whiff, "Super Effective!"/"Not Very Effective.." by type matchup.
@@ -879,7 +953,7 @@ final class BattleController: LiveBattleBridge {
                 let scale = AppSettings.shared.scale
                 let anchor = e.targetIsPlayer ? playerPos : (wildMon?.pos ?? playerPos)
                 let t = Double(evTick - drainEnd) / Double(span)
-                floatText = label
+                floatText = L(label)
                 floatPos = CGPoint(x: anchor.x,
                                    y: anchor.y + (26 + CGFloat(t) * 14) * scale)
                 floatAlpha = 1.0 - t * 0.8
@@ -893,28 +967,28 @@ final class BattleController: LiveBattleBridge {
         var overActor = false
         switch e.kind {
         case .miss where e.moveId > 0:
-            text = e.effectiveness == 0 ? "No Effect" : "Miss"
+            text = e.effectiveness == 0 ? L("float.noeffect") : L("float.miss")
         case .attack where e.crit && e.damage > 0:
-            text = "Critical Hit!"
+            text = L("float.crit")
             color = RGBA(r: 1.0, g: 0.5, b: 0.15)
         case .attack where e.damage > 0 && e.effectiveness > 1:
-            text = "Super Effective!"
+            text = L("float.super")
             color = RGBA(r: 1.0, g: 0.45, b: 0.25)
         case .attack where e.damage > 0 && e.effectiveness > 0 && e.effectiveness < 1:
-            text = "Not Very Effective.."
+            text = L("float.notvery")
             color = RGBA(r: 0.75, g: 0.78, b: 0.85)
         case .skip:
             // Lost turn — say why, over the one who lost it.
             overActor = true
             switch e.moveName {
-            case "asleep": text = "Zzz.."; color = RGBA(r: 0.65, g: 0.72, b: 0.95)
-            case "frozen": text = "Frozen!"; color = RGBA(r: 0.55, g: 0.85, b: 0.95)
-            case "paralyzed": text = "Paralyzed!"; color = RGBA(r: 0.98, g: 0.85, b: 0.25)
-            case "infatuated": text = "In love!"; color = RGBA(r: 0.98, g: 0.55, b: 0.72)
-            case "charging": text = "Charging.."; color = RGBA(r: 0.98, g: 0.80, b: 0.35)
-            case "recharging": text = "Recharging.."; color = RGBA(r: 0.75, g: 0.78, b: 0.85)
-            case "storing": text = "Storing energy.."; color = RGBA(r: 0.75, g: 0.78, b: 0.85)
-            case "fled": text = "Fled!"; color = RGBA(r: 0.75, g: 0.78, b: 0.85)
+            case "asleep": text = L("float.zzz"); color = RGBA(r: 0.65, g: 0.72, b: 0.95)
+            case "frozen": text = L("float.frozen"); color = RGBA(r: 0.55, g: 0.85, b: 0.95)
+            case "paralyzed": text = L("float.paralyzed"); color = RGBA(r: 0.98, g: 0.85, b: 0.25)
+            case "infatuated": text = L("float.inlove"); color = RGBA(r: 0.98, g: 0.55, b: 0.72)
+            case "charging": text = L("float.charging"); color = RGBA(r: 0.98, g: 0.80, b: 0.35)
+            case "recharging": text = L("float.recharging"); color = RGBA(r: 0.75, g: 0.78, b: 0.85)
+            case "storing": text = L("float.storing"); color = RGBA(r: 0.75, g: 0.78, b: 0.85)
+            case "fled": text = L("float.fled"); color = RGBA(r: 0.75, g: 0.78, b: 0.85)
             default: break
             }
         case .item:
@@ -928,7 +1002,7 @@ final class BattleController: LiveBattleBridge {
             if let tag = e.statusApplied, Ailment(rawValue: tag) == nil,
                !["confusion", "infatuation"].contains(tag) {
                 overActor = e.targetIsPlayer == e.actorIsPlayer
-                text = tag
+                text = Self.floatLabel(for: tag)
                 color = tag.contains("-") ? RGBA(r: 0.55, g: 0.65, b: 0.95)
                                           : RGBA(r: 0.98, g: 0.72, b: 0.30)
             }
