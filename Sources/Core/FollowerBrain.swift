@@ -62,6 +62,20 @@ final class CharacterController {
     private let slowRadius: CGFloat = 130
     private let accel: CGFloat = 0.55
     private let moveThreshold: CGFloat = 0.35
+    // Shake-to-call: rapidly wiggling the cursor collapses the follow gap so
+    // the follower can reach items/wilds pinned in a screen corner the gap
+    // would otherwise keep it from. A "stroke" is one tick of deliberate
+    // cursor motion; reversing stroke direction (>120° — a shake is ~180°,
+    // while a sharp corner in normal mousing is ~90°) pumps `shakeHeat`,
+    // which decays over ~2.5s — so only a sustained wiggle (2-3+ reversals
+    // per second) holds the gap down. Sweeps and circles never reverse.
+    private var lastMouse = CGPoint.zero
+    private var lastStroke = Vec2.zero    // last significant per-tick cursor delta
+    /// 0 = normal gap, 1 = gap fully collapsed (read externally by selftests).
+    private(set) var shakeHeat: CGFloat = 0
+    private let shakeMinStroke: CGFloat = 6          // px/tick (~360 px/s) to count as deliberate
+    private let shakeHeatPerReversal: CGFloat = 0.25
+    private let shakeHeatDecay: CGFloat = 1.0 / (2.5 * 60)
     private let walkStepTicks = 6
     private let idleStepTicks = 10
     private let sleepStepTicks = 14
@@ -182,15 +196,30 @@ final class CharacterController {
         guard loaded else { currentFrame = nil; return }
         faintRotation = 0   // healed/awake — clear the fallback faint tilt
 
-        let gap = AppSettings.shared.followGap
         let maxSpeed = AppSettings.shared.maxSpeed
         let target = mouseGlobal
 
         if !started {
-            pos = CGPoint(x: target.x, y: target.y - gap)
+            pos = CGPoint(x: target.x, y: target.y - AppSettings.shared.followGap)
             vel = .zero
+            lastMouse = target
             started = true
         }
+
+        // Shake detection (see the field comments above).
+        let stroke = Vec2(dx: target.x - lastMouse.x, dy: target.y - lastMouse.y)
+        lastMouse = target
+        let strokeMag = (stroke.dx * stroke.dx + stroke.dy * stroke.dy).squareRoot()
+        if strokeMag >= shakeMinStroke {
+            let lastMag = (lastStroke.dx * lastStroke.dx + lastStroke.dy * lastStroke.dy).squareRoot()
+            let dot = stroke.dx * lastStroke.dx + stroke.dy * lastStroke.dy
+            if dot < -0.5 * strokeMag * lastMag {
+                shakeHeat = min(1, shakeHeat + shakeHeatPerReversal)
+            }
+            lastStroke = stroke
+        }
+        shakeHeat = max(0, shakeHeat - shakeHeatDecay)
+        let gap = AppSettings.shared.followGap * (1 - shakeHeat)
 
         let dx = target.x - pos.x
         let dy = target.y - pos.y
