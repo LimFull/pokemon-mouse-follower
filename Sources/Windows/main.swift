@@ -282,7 +282,13 @@ func tickFrame() {
         wildOverlay.hide()
         effectOverlay.hide()
     }
-    chrome.present(scene)
+    // TM pickup announcement pill above the item icon (SpriteView.renderItem).
+    let tmLabel = itemScene.flatMap { it in
+        it.label.map { (text: $0,
+                        center: CGPoint(x: it.pos.x, y: it.pos.y + 18 * s),
+                        alpha: it.labelAlpha) }
+    }
+    chrome.present(scene, itemLabel: tmLabel)
     if let item = itemScene {
         itemOverlay.present(frame: item.frame, worldPos: item.pos,
                             shadow: ShadowAnchor(offset: .zero, size: .zero),

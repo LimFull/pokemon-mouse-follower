@@ -21,6 +21,7 @@ final class SpriteView: NSView {
     // Post-win EXP gauge: a thinner blue bar under the follower's HP bar.
     private let pExpTrack = CALayer(); private let pExpFill = CALayer()
     private let levelLabel = CATextLayer()   // "Lv.n" above the wild's head
+    private let itemLabel = CATextLayer()    // TM pickup pill ("TM09 잠자기")
     private let floatLabel = CATextLayer()   // floating combat tag (Miss / effectiveness)
     private let damageLabel = CATextLayer()  // floating damage number (-23; settings-gated)
     private let screenFlashLayer = CALayer() // full-screen veil (Psychic-class moves)
@@ -77,6 +78,13 @@ final class SpriteView: NSView {
         levelLabel.foregroundColor = CGColor(gray: 1, alpha: 0.95)
         levelLabel.isHidden = true
         layer?.addSublayer(levelLabel)
+
+        itemLabel.alignmentMode = .center
+        itemLabel.cornerRadius = 5
+        itemLabel.backgroundColor = CGColor(gray: 0.08, alpha: 0.62)   // levelLabel pill style
+        itemLabel.foregroundColor = CGColor(gray: 1, alpha: 0.95)
+        itemLabel.isHidden = true
+        layer?.addSublayer(itemLabel)
 
         logBox.cornerRadius = 6
         logBox.backgroundColor = CGColor(gray: 0.08, alpha: 0.62)   // levelLabel pill style
@@ -328,7 +336,7 @@ final class SpriteView: NSView {
 
     /// Draw the spawned item (nil hides it). Pixel-art icon, scale-following.
     func renderItem(_ scene: ItemScene?) {
-        guard let scene else { itemLayer.isHidden = true; return }
+        guard let scene else { itemLayer.isHidden = true; itemLabel.isHidden = true; return }
         let s = AppSettings.shared.scale
         CATransaction.begin(); CATransaction.setDisableActions(true)
         itemLayer.isHidden = false
@@ -338,6 +346,27 @@ final class SpriteView: NSView {
         itemLayer.position = CGPoint(x: scene.pos.x - screenOrigin.x,
                                      y: scene.pos.y - screenOrigin.y)
         itemLayer.opacity = Float(scene.alpha)
+
+        // TM pickup announcement above the icon ("TM09 잠자기") — the
+        // levelLabel pill style, riding the float then holding after the
+        // icon has faded.
+        if let text = scene.label, scene.labelAlpha > 0.01 {
+            let fs = min(16, max(9, 6 * s))
+            let font = NSFont.rounded(fs, .bold)
+            itemLabel.isHidden = false
+            itemLabel.contentsScale = window?.backingScaleFactor ?? 2
+            itemLabel.font = font
+            itemLabel.fontSize = fs
+            itemLabel.string = text
+            // Measured width — the count heuristic underestimates CJK names.
+            let w = (text as NSString).size(withAttributes: [.font: font]).width + 10
+            itemLabel.bounds = CGRect(x: 0, y: 0, width: w, height: fs + 6)
+            itemLabel.position = CGPoint(x: scene.pos.x - screenOrigin.x,
+                                         y: scene.pos.y - screenOrigin.y + 18 * s)
+            itemLabel.opacity = Float(scene.labelAlpha)
+        } else {
+            itemLabel.isHidden = true
+        }
         CATransaction.commit()
     }
 

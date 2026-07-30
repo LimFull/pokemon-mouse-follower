@@ -189,9 +189,12 @@ final class BattleChrome {
         if veilVisible { veilVisible = false; ShowWindow(veilHwnd, SW_HIDE) }
     }
 
-    /// Draw every non-sprite battle element for `scene` (nil hides the lot).
-    func present(_ scene: BattleScene?) {
-        guard let scene else { hide(); return }
+    /// Draw every non-sprite battle element for `scene`, plus the field-item
+    /// pickup pill ("TM09 잠자기") which exists outside battles too. Nil scene
+    /// and nil label hide the lot.
+    func present(_ scene: BattleScene?,
+                 itemLabel: (text: String, center: CGPoint, alpha: Double)? = nil) {
+        guard scene != nil || itemLabel != nil else { hide(); return }
         let s = AppSettings.shared.scale
 
         // ---- collect elements in world coords (y-up, centers) --------------
@@ -201,7 +204,17 @@ final class BattleChrome {
         var tags: [Tag] = []
         var bars: [(center: CGPoint, frac: Double, exp: Bool)] = []
 
-        if scene.showBars {
+        if let il = itemLabel, il.alpha > 0.01 {
+            // TM pickup announcement — the level-pill style.
+            let fs = Double(min(16, max(9, 6 * s)))
+            let m = text.measure(il.text, size: fs, weight: 700)
+            tags.append(Tag(text: il.text, size: fs, weight: 700,
+                            boxW: Double(m.w) + 10, boxH: fs + 6,
+                            center: il.center,
+                            bg: RGBA(white: 0.08, alpha: 0.62),
+                            color: RGBA(white: 1, alpha: 0.95), alpha: il.alpha))
+        }
+        if let scene, scene.showBars {
             let top = 20 * s
             bars.append((CGPoint(x: scene.playerPos.x, y: scene.playerPos.y + top),
                          scene.playerHP, false))
@@ -214,7 +227,7 @@ final class BattleChrome {
                              xp, true))
             }
         }
-        if let lv = scene.wildLevel {
+        if let scene, let lv = scene.wildLevel {
             let fs = Double(min(16, max(9, 6 * s)))
             let t = scene.wildName.map { "\($0) Lv.\(lv)" } ?? "Lv.\(lv)"
             let m = text.measure(t, size: fs, weight: 700)
@@ -225,7 +238,7 @@ final class BattleChrome {
                             bg: RGBA(white: 0.08, alpha: 0.62),
                             color: RGBA(white: 1, alpha: 0.95), alpha: scene.wildAlpha))
         }
-        if let ft = scene.floatText, scene.floatAlpha > 0.01 {
+        if let scene, let ft = scene.floatText, scene.floatAlpha > 0.01 {
             let fs = Double(min(18, max(10, 7 * s)))
             let m = text.measure(ft, size: fs, weight: 900)
             tags.append(Tag(text: ft, size: fs, weight: 900,
@@ -234,7 +247,7 @@ final class BattleChrome {
                             color: scene.floatColor, alpha: scene.floatAlpha))
         }
         // Floating damage number over the hit side (settings-gated upstream).
-        if let dt = scene.damageText, scene.damageAlpha > 0.01 {
+        if let scene, let dt = scene.damageText, scene.damageAlpha > 0.01 {
             let fs = Double(min(20, max(11, 8 * s)))
             let m = text.measure(dt, size: fs, weight: 900)
             tags.append(Tag(text: dt, size: fs, weight: 900,
@@ -244,7 +257,7 @@ final class BattleChrome {
         }
 
         // Battle log: measured lines, box anchored top-center at logAnchor.
-        let logLines = scene.logLines.filter { $0.1 > 0 }
+        let logLines = scene?.logLines.filter { $0.1 > 0 } ?? []
         let logFS = Double(min(14, max(9, 5 * s)))
         let lineH = logFS + 4
         var logW = 0.0, logH = 0.0
@@ -266,11 +279,11 @@ final class BattleChrome {
         }
         for b in bars { include(cx: b.center.x, cy: b.center.y, w: 46, h: 5) }
         for t in tags { include(cx: t.center.x, cy: t.center.y, w: CGFloat(t.boxW), h: CGFloat(t.boxH)) }
-        if !logLines.isEmpty {
+        if !logLines.isEmpty, let scene {
             include(cx: scene.logAnchor.x, cy: scene.logAnchor.y - CGFloat(logH) / 2,
                     w: CGFloat(logW), h: CGFloat(logH))
         }
-        presentVeil(scene)
+        if let scene { presentVeil(scene) } else { hideVeil() }
         guard minX < maxX, minY < maxY else {
             if visible { visible = false; ShowWindow(hwnd, SW_HIDE) }
             return
@@ -324,7 +337,7 @@ final class BattleChrome {
         }
 
         // ---- battle log box (oldest line on top, per-line fade) ------------
-        if !logLines.isEmpty {
+        if !logLines.isEmpty, let scene {
             let (ax, ay) = cvs(scene.logAnchor)   // top-center anchor
             let bx = ax - logW / 2, by = ay
             canvas.fillRoundRect(x: bx, y: by, w: logW, h: logH, radius: 6,

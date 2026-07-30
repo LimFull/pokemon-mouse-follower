@@ -510,22 +510,28 @@ final class RaisingState {
 
     func itemCount(_ item: GameItem) -> Int { save.items[item.rawValue] ?? 0 }
 
-    func addItem(_ item: GameItem, _ n: Int = 1) {
+    /// Returns the TM numbers rolled when the item is a technical machine
+    /// (empty otherwise) so the pickup site can announce what was inside.
+    @discardableResult
+    func addItem(_ item: GameItem, _ n: Int = 1) -> [Int] {
         // A picked-up TM item is a surprise bag: it lands as n random
         // technical machines, never as an item-count entry.
         if item == .technicalMachine {
+            var rolled: [Int] = []
             for _ in 0..<n {
                 if let number = TMCatalog.randomNumber() {
+                    rolled.append(number)
                     save.tms = (save.tms ?? []) + [number]
                 }
             }
             persist()
             notifyChanged()
-            return
+            return rolled
         }
         save.items[item.rawValue, default: 0] += n
         persist()
         notifyChanged()
+        return []
     }
 
     /// Remove one of `item` from the bag; false if none left.

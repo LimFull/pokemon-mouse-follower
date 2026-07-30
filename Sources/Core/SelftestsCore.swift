@@ -97,6 +97,14 @@ func runCoreSelftestsIfRequested() {
         check(false, "TM06 present in catalog")
     }
 
+    // TM pickup announcement (user request): the surprise-bag grant reports
+    // which TMs it rolled so the pickup site can label them ("TM09 잠자기").
+    let rolled = st.addItem(.technicalMachine, 2)
+    check(rolled.count == 2 && rolled.allSatisfy { TMCatalog.byNumber[$0] != nil },
+          "addItem(.technicalMachine) reports rolled TM numbers (\(rolled))")
+    check(Array(st.ownedTMs.suffix(2)) == rolled, "rolled TMs landed in the bag")
+    check(st.addItem(.potion).isEmpty, "non-TM addItem reports no TMs")
+
     // Save landed in the scratch directory.
     let saveFile = URL(fileURLWithPath: saveDir, isDirectory: true).appendingPathComponent("raising.json")
     check(FileManager.default.fileExists(atPath: saveFile.path), "save file written")
