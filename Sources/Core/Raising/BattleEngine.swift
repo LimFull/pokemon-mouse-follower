@@ -1621,7 +1621,7 @@ enum BattleEngine {
             case .ohko: return attacker.level >= defender.level
             case .endeavor: return defender.currentHP > attacker.currentHP
             case .drain:
-                return m.displayName != "Dream Eater" || defender.status == .sleep
+                return m.englishName != "Dream Eater" || defender.status == .sleep
             case .healSelf, .wish:
                 return attacker.currentHP * 3 <= attacker.maxHP * 2
             case .rest:
