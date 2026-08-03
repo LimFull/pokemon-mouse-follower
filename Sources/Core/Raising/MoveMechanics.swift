@@ -126,7 +126,8 @@ enum MoveMechanics {
         "Fury Swipes": .multiHit(2, 5, 18), "Pin Missile": .multiHit(2, 5, 14),
         "Spike Cannon": .multiHit(2, 5, 20), "Barrage": .multiHit(2, 5, 15),
         "Bone Rush": .multiHit(2, 5, 25), "Arm Thrust": .multiHit(2, 5, 15),
-        "Triple Kick": .multiHit(3, 3, 20),
+        "Triple Kick": .multiHit(3, 3, 20), "Rock Blast": .multiHit(2, 5, 25),
+        "Bullet Seed": .multiHit(2, 5, 25), "Icicle Spear": .multiHit(2, 5, 25),
         // --- drain / recoil / crash ---------------------------------------
         "Absorb": .drain(0.5, 20), "Mega Drain": .drain(0.5, 40),
         "Giga Drain": .drain(0.5, 60), "Leech Life": .drain(0.5, 20),
