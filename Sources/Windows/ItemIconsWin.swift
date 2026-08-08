@@ -162,7 +162,7 @@ enum ItemIconsWin {
             // Gen 4 TM disc: silver CD with a shine and a center hole.
             c.setFill(RGBA(r: 0.72, g: 0.75, b: 0.82))
             c.fillEllipse(x: 1, y: 1, w: 14, h: 14)
-            c.setFill(RGBA(r: 0.55, g: 0.70, b: 0.95, alpha: 0.8))
+            c.setFill(RGBA(r: 0.55, g: 0.70, b: 0.95, a: 0.8))
             c.fillEllipse(x: 1, y: 1, w: 14, h: 14, clipTopHalfAbove: 8)  // upper sheen
             c.setFill(RGBA(white: 0.95)); c.fillEllipse(x: 6, y: 6, w: 4, h: 4)
             c.setFill(RGBA(white: 0.35)); c.strokeEllipse(x: 6, y: 6, w: 4, h: 4, width: 1)

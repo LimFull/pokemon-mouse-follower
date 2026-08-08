@@ -132,7 +132,7 @@ PromptRelay.handler = { PromptCenterWin.shared.enqueue($0) }
 // Debug: preview the on-overlay prompts without earning them (AppDelegate mirror).
 if ProcessInfo.processInfo.environment["PMF_TEST_PROMPT"] != nil,
    let mon = RaisingState.shared.active {
-    PromptRelay.enqueue(.learnMove(monIndex: 0, moveId: mon.moves.first ?? 154))
+    PromptRelay.enqueue(.learnMove(monIndex: 0, moveId: mon.moves.first ?? 154, consumeTM: nil))
     PromptRelay.enqueue(.fullParty(captured: mon))
 }
 
