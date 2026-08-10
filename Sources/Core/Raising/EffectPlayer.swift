@@ -409,7 +409,14 @@ enum EffectPlayer {
         let maxW = steps.map(\.image.width).max() ?? 0
         let maxH = steps.map(\.image.height).max() ?? 0
         if !particle, CGFloat(maxH) > 1.7 * CGFloat(maxW), maxH > 60 {
-            rise = CGFloat(maxH) / 2 - 12
+            // ...but only for FALLING strikes. An eruption (Stone Edge: stones
+            // travel bottom -> top of the tall cell) lifted this way plays
+            // entirely above the target's head (user report) — leave it
+            // centered so it rises up THROUGH the target instead.
+            let first = steps.first.flatMap { Sprite.opaqueBBox($0.image)?.midY }
+            let last = steps.last.flatMap { Sprite.opaqueBBox($0.image)?.midY }
+            let erupts = first != nil && last != nil && last! < first! - CGFloat(maxH) / 4
+            if !erupts { rise = CGFloat(maxH) / 2 - 12 }
         }
         let rendered = steps.compactMap { s -> EffectClip.Step? in
             guard let img = PlatformImageIO.makeImage(s.image) else { return nil }
