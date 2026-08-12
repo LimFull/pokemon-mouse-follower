@@ -114,6 +114,7 @@ enum EffectPlayer {
         var m: [String: Int] = [:]
         m["burn"] = id("Will-O-Wisp") ?? id("Ember")
         m["poison"] = id("Poison Gas") ?? id("Toxic")
+        m["badPoison"] = m["poison"]
         // Spark's crackle sits ON the mon (no falling bolt — a paralyzed mon
         // shouldn't look like it's being struck by Thunderbolt).
         m["paralyzed"] = id("Spark") ?? id("Thunder Wave")

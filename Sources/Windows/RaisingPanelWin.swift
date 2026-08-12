@@ -408,7 +408,7 @@ final class RaisingPanelWin {
 
     private func statusText(_ mon: OwnedPokemon) -> String? {
         let style = ["paralysis": "PAR", "sleep": "SLP", "burn": "BRN",
-                     "poison": "PSN", "freeze": "FRZ"]
+                     "poison": "PSN", "badPoison": "PSN", "freeze": "FRZ"]
         if mon.isFainted { return "FNT" }
         guard let s = mon.status, let abbr = style[s] else { return nil }
         return abbr

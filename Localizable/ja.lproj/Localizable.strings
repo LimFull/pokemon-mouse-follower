@@ -1289,6 +1289,7 @@
 "log.recover.aquaring" = "%@は アクアリングで たいりょくを かいふくした!";
 "log.ailment.burn" = "%@は やけどを おった!";
 "log.ailment.poison" = "%@は どくに かかった!";
+"log.ailment.badpoison" = "%@は もうどくに かかった!";
 "log.ailment.paralysis" = "%@は まひして わざが でにくくなった!";
 "log.ailment.sleep" = "%@は ねむってしまった!";
 "log.ailment.freeze" = "%@は こおりついた!";
@@ -1350,6 +1351,7 @@
 "float.paralyzed" = "まひした!";
 "float.burned" = "やけどを おった!";
 "float.poisoned" = "どくに かかった!";
+"float.badpoisoned" = "もうどくに かかった!";
 "float.asleep" = "ねむってしまった!";
 "float.frozen" = "こおりついた!";
 "float.confused" = "こんらんした!";

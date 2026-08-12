@@ -56,6 +56,9 @@ struct OwnedPokemon: Codable {
     var disabledMoves: [Int]? // PMD-style OFF toggles — still known, AI won't pick them
     var gender: Gender
     var status: String?       // volatile/major status (nil = healthy); detailed in Phase 2
+    // No badPoison counter here: mid-battle a switched-out mon may carry the
+    // badPoison status (escalation restarts at 1 on re-entry), and at battle
+    // end it downgrades to regular poison — the Gen 4 rules.
     var ivs: Stats?           // mainline IVs (0...31 each); nil in pre-IV saves,
                               // rolled once on load so old catches get theirs too
 
@@ -240,7 +243,9 @@ final class RaisingState {
             currentHP: max(1, wild.currentHP),
             moves: wild.moves,
             gender: wild.gender,
-            status: wild.status?.rawValue,
+            // Gen 4 rule: the battle is over for a caught mon — bad poison
+            // downgrades to regular poison.
+            status: wild.status == .badPoison ? Ailment.poison.rawValue : wild.status?.rawValue,
             ivs: wild.ivs ?? GameData.rollIVs())   // the caught individual keeps ITS spread
     }
 
@@ -392,6 +397,13 @@ final class RaisingState {
     /// mon stays out where it fell — no auto-switch (D10).
     func applyBattleState(hp: Int, status: String?, at index: Int) {
         guard save.party.indices.contains(index) else { return }
+        // Gen 4 rule: bad poison downgrades to regular poison when the battle
+        // ends — including members switched out mid-battle, whose saved status
+        // still reads badPoison.
+        let status = status == Ailment.badPoison.rawValue ? Ailment.poison.rawValue : status
+        for i in save.party.indices where save.party[i].status == Ailment.badPoison.rawValue {
+            save.party[i].status = Ailment.poison.rawValue
+        }
         save.party[index].currentHP = max(0, min(save.party[index].maxHP, hp))
         save.party[index].status = save.party[index].isFainted ? nil : status
         persist()

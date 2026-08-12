@@ -39,6 +39,8 @@ enum TypeChart {
 /// PokeAPI ailment names bundled in moves.json and OwnedPokemon.status.
 enum Ailment: String {
     case burn, poison, paralysis, sleep, freeze
+    case badPoison   // Toxic/Poison Fang: damage worsens every turn (gen 4 rules,
+                     // matching the rest of the engine's DPPt-era mechanics)
 }
 
 /// Where a semi-invulnerable two-turn move hides its user on the charge
@@ -76,6 +78,11 @@ final class Battler {
     // Status state (D19). `status` persists across battles for the player's mon;
     // everything below it is battle-local.
     var status: Ailment?
+    var toxicTurns = 0           // badPoison turn counter (n/16 damage, caps at 15).
+                                 // Lives on the Battler: a party mon re-enters via a
+                                 // fresh Battler(mon:) so its counter restarts at 1
+                                 // (mainline switch rule); the wild's Battler persists
+                                 // across broken-off battles, so its counter carries.
     var sleepTurns = 0           // remaining turns asleep
     var confusionTurns = 0       // remaining turns confused (0 = not confused)
     var infatuated = false
@@ -1123,6 +1130,7 @@ final class BattleSession {
                     emit(.miss, actorIsPlayer: isPlayer, move: m); return
                 }
                 def.status = s
+                if s == .badPoison { def.toxicTurns = 0 }   // the shifted poison starts over
                 if s == .sleep { def.sleepTurns = Int.random(in: 2...4, using: &BattleRNG.g) }
                 atk.status = nil
                 atk.nightmared = false
@@ -1300,9 +1308,15 @@ final class BattleSession {
                 guard !isOver else { return }
                 guard !b.isFainted else { continue }
                 let other = isPlayer ? wild : player
-                // burn / poison
-                if let s = b.status, s == .burn || s == .poison {
-                    let dmg = max(1, b.maxHP / (s == .burn ? 16 : 8))
+                // burn / poison / bad poison (Toxic: n × maxHP/16, n grows each turn)
+                if let s = b.status, s == .burn || s == .poison || s == .badPoison {
+                    let dmg: Int
+                    if s == .badPoison {
+                        b.toxicTurns = min(15, b.toxicTurns + 1)
+                        dmg = max(1, b.maxHP * b.toxicTurns / 16)
+                    } else {
+                        dmg = max(1, b.maxHP / (s == .burn ? 16 : 8))
+                    }
                     b.currentHP = max(0, b.currentHP - dmg)
                     emit(.residual, actorIsPlayer: isPlayer, reason: s.rawValue,
                          damage: dmg, targetIsPlayer: isPlayer)
@@ -1584,7 +1598,7 @@ enum BattleEngine {
         var a = (3 * m - 2 * h) * rate * ball.ballBonus / (3 * m)
         switch wild.status {
         case .sleep, .freeze: a *= 2.0
-        case .burn, .poison, .paralysis: a *= 1.5
+        case .burn, .poison, .badPoison, .paralysis: a *= 1.5
         default: break
         }
         if a >= 255 { return (true, 4) }
@@ -1780,15 +1794,21 @@ enum BattleEngine {
             def.infatuated = true
             return name
         default:
+            // The bundled data only knows "poison" — the badly-poisoned flavor
+            // is a property of the move (mainline: Toxic, Poison Fang).
+            let name = (name == "poison" && ["Toxic", "Poison Fang"].contains(m.englishName))
+                     ? Ailment.badPoison.rawValue : name
             guard let ail = Ailment(rawValue: name), def.status == nil,
                   def.safeguardRounds == 0 else { return nil }
             // Type-based immunities: Fire can't burn, Electric can't be paralyzed
             // by electric moves is a gen-6 rule — keep just the classic pair.
             if ail == .burn, def.type1 == "Fire" || def.type2 == "Fire" { return nil }
-            if ail == .poison, ["Poison", "Steel"].contains(def.type1) ||
-                               ["Poison", "Steel"].contains(def.type2 ?? "") { return nil }
+            if ail == .poison || ail == .badPoison,
+               ["Poison", "Steel"].contains(def.type1) ||
+               ["Poison", "Steel"].contains(def.type2 ?? "") { return nil }
             if ail == .freeze, def.type1 == "Ice" || def.type2 == "Ice" { return nil }
             def.status = ail
+            if ail == .badPoison { def.toxicTurns = 0 }
             if ail == .sleep { def.sleepTurns = Int.random(in: 2...4, using: &BattleRNG.g) }
             return name
         }

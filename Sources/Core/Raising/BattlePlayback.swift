@@ -820,6 +820,7 @@ final class BattleController: LiveBattleBridge {
         "paralysis": ("float.paralyzed", RGBA(r: 0.98, g: 0.85, b: 0.25), "paralyzed"),
         "burn": ("float.burned", RGBA(r: 1.0, g: 0.55, b: 0.25), "burn"),
         "poison": ("float.poisoned", RGBA(r: 0.75, g: 0.45, b: 0.95), "poison"),
+        "badPoison": ("float.badpoisoned", RGBA(r: 0.65, g: 0.3, b: 0.9), "poison"),
         "sleep": ("float.asleep", RGBA(r: 0.65, g: 0.72, b: 0.95), "asleep"),
         "freeze": ("float.frozen", RGBA(r: 0.55, g: 0.85, b: 0.95), "frozen"),
         "confusion": ("float.confused", RGBA(r: 0.9, g: 0.6, b: 0.95), "confused"),
@@ -1697,8 +1698,12 @@ final class BattleController: LiveBattleBridge {
         playerTransformedDex = nil
         if let w = wild { w.currentHP = max(1, Int(curWHP * Double(w.maxHP))) }
         if let mon = RaisingState.shared.active {
+            // Breaking off ends the battle for the follower — Gen 4 rule: bad
+            // poison downgrades to regular poison. (A mid-battle switch keeps it.)
+            let status = curPStatus == Ailment.badPoison.rawValue
+                       ? Ailment.poison.rawValue : curPStatus
             RaisingState.shared.applyFleeState(
-                hp: Int((curPHP * Double(mon.maxHP)).rounded()), status: curPStatus)
+                hp: Int((curPHP * Double(mon.maxHP)).rounded()), status: status)
         }
         recallTurn = nil
         switchTurn = nil; switchIndex = nil

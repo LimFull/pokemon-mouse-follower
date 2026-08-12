@@ -296,6 +296,30 @@ private func selftestRaisingIfRequested() {
                 let itemEv = evs.first { $0.kind == .item }
                 print("mid-battle full heal: event=\(itemEv != nil) cured=\(p.status == nil) icon=\(GameItem.fullHeal.icon != nil) (expect true, true, true)")
             }
+            // Bad poison (Toxic): residual damage escalates n × maxHP/16 per turn.
+            // The wild's counter carries across a broken-off battle (same Battler
+            // re-engaged), while a party mon re-enters via a fresh Battler(mon:)
+            // and restarts at 1 — the mainline switch rule.
+            if let p = Battler(wildDex: 7, level: 30), let w = Battler(wildDex: 16, level: 28) {
+                w.status = .badPoison
+                p.moves = [45]; w.moves = [45]   // Growl only: nobody faints, chips isolate
+                func wildChips(_ s: BattleSession) -> [Int] {
+                    s.nextRound().filter { $0.kind == .residual && $0.moveName == "badPoison"
+                                           && !$0.targetIsPlayer }.map(\.damage)
+                }
+                let s = BattleSession(player: p, wild: w)
+                var chips: [Int] = []
+                for _ in 0..<2 where !s.isOver { chips += wildChips(s) }
+                if !w.isFainted, let p2 = Battler(wildDex: 7, level: 30) {
+                    p2.moves = [45]
+                    chips += wildChips(BattleSession(player: p2, wild: w))   // re-engage
+                }
+                let want = (1...chips.count).map { max(1, w.maxHP * $0 / 16) }
+                print("bad poison escalates, wild keeps counter: \(chips) (expect \(want))")
+                var mon = RaisingState.shared.makeMon(species: GameData.species[7]!, level: 30)
+                mon.status = Ailment.badPoison.rawValue
+                print("party mon re-enters at counter 0: \(Battler(mon: mon)?.toxicTurns ?? -1) (expect 0)")
+            }
             if let a = Battler(wildDex: 19, level: 20), let b = Battler(wildDex: 19, level: 20),
                let tackle = GameData.moves.values.first(where: { $0.displayName == "Tackle" }) {
                 let base = (0..<300).map { _ in BattleEngine.computeDamage(attacker: a, defender: b, move: tackle, eff: 1) }.reduce(0, +)

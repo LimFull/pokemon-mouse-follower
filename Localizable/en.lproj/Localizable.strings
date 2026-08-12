@@ -185,6 +185,7 @@
 "log.recover.aquaring" = "%@ restored HP with Aqua Ring!";
 "log.ailment.burn" = "%@ was burned!";
 "log.ailment.poison" = "%@ was poisoned!";
+"log.ailment.badpoison" = "%@ was badly poisoned!";
 "log.ailment.paralysis" = "%@ is paralyzed! It may be unable to move!";
 "log.ailment.sleep" = "%@ fell asleep!";
 "log.ailment.freeze" = "%@ was frozen solid!";
@@ -246,6 +247,7 @@
 "float.paralyzed" = "Paralyzed!";
 "float.burned" = "Burned!";
 "float.poisoned" = "Poisoned!";
+"float.badpoisoned" = "Badly poisoned!";
 "float.asleep" = "Fell asleep!";
 "float.frozen" = "Frozen!";
 "float.confused" = "Confused!";

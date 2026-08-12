@@ -1162,6 +1162,7 @@ final class StatusBadge: NSView {
         "sleep": ("SLP", .systemGray),
         "burn": ("BRN", .systemOrange),
         "poison": ("PSN", .systemPurple),
+        "badPoison": ("PSN", .systemPurple),
         "freeze": ("FRZ", .systemTeal),
         "fainted": ("FNT", .systemRed),
     ]

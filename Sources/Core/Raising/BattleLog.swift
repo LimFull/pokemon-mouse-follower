@@ -209,6 +209,7 @@ enum BattleLog {
         // residual (end-of-round chip)
         "residual.burn": "log.residual.burn",
         "residual.poison": "log.residual.poison",
+        "residual.badPoison": "log.residual.poison",   // mainline shows the same hurt line
         "residual.leech seed": "log.residual.seed",
         "residual.trap": "log.residual.trap",
         "residual.curse": "log.residual.curse",
@@ -263,6 +264,7 @@ enum BattleLog {
     private static let ailmentKey: [String: String] = [
         "burn": "log.ailment.burn",
         "poison": "log.ailment.poison",
+        "badPoison": "log.ailment.badpoison",
         "paralysis": "log.ailment.paralysis",
         "sleep": "log.ailment.sleep",
         "freeze": "log.ailment.freeze",

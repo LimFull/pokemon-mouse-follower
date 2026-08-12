@@ -1335,6 +1335,7 @@
 "log.recover.aquaring" = "%@는(은) 아쿠아링으로 체력을 회복했다!";
 "log.ailment.burn" = "%@는(은) 화상을 입었다!";
 "log.ailment.poison" = "%@는(은) 독에 걸렸다!";
+"log.ailment.badpoison" = "%@는(은) 맹독에 걸렸다!";
 "log.ailment.paralysis" = "%@는(은) 마비되어 기술이 나오기 어려워졌다!";
 "log.ailment.sleep" = "%@는(은) 잠들어버렸다!";
 "log.ailment.freeze" = "%@는(은) 얼어붙었다!";
@@ -1396,6 +1397,7 @@
 "float.paralyzed" = "마비됐다!";
 "float.burned" = "화상을 입었다!";
 "float.poisoned" = "독에 걸렸다!";
+"float.badpoisoned" = "맹독에 걸렸다!";
 "float.asleep" = "잠들어버렸다!";
 "float.frozen" = "얼어붙었다!";
 "float.confused" = "혼란에 빠졌다!";
