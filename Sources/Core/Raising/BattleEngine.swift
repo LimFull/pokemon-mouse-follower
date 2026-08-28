@@ -852,8 +852,9 @@ final class BattleSession {
                 emit(.recover, actorIsPlayer: isPlayer, move: m, targetIsPlayer: isPlayer)
 
             case .rest:
-                guard atk.healBlockRounds == 0,
-                      atk.currentHP < atk.maxHP || (atk.status != nil && atk.status != .sleep) else {
+                // Gen 4: fails at full HP, and while already asleep (Sleep Talk).
+                guard atk.healBlockRounds == 0, atk.currentHP < atk.maxHP,
+                      atk.status != .sleep else {
                     emit(.miss, actorIsPlayer: isPlayer, move: m); return
                 }
                 atk.currentHP = atk.maxHP
@@ -862,7 +863,10 @@ final class BattleSession {
                 emit(.recover, actorIsPlayer: isPlayer, move: m, targetIsPlayer: isPlayer, status: "sleep")
 
             case .wish:
-                guard atk.healBlockRounds == 0 else { emit(.miss, actorIsPlayer: isPlayer, move: m); return }
+                // Gen 4: fails while this side's wish is still pending.
+                guard atk.healBlockRounds == 0,
+                      !pending.contains(where: { $0.amount < 0 && $0.targetIsPlayer == isPlayer })
+                else { emit(.miss, actorIsPlayer: isPlayer, move: m); return }
                 pending.append((turn + 1, -max(1, atk.maxHP / 2), isPlayer, m.displayName))
                 emit(.attack, actorIsPlayer: isPlayer, move: m, targetIsPlayer: isPlayer, status: "made a wish")
 
@@ -1636,11 +1640,11 @@ enum BattleEngine {
             case .endeavor: return defender.currentHP > attacker.currentHP
             case .drain:
                 return m.englishName != "Dream Eater" || defender.status == .sleep
+            // Gen 4: heal moves fail only at full HP (or under Heal Block).
             case .healSelf, .wish:
-                return attacker.currentHP * 3 <= attacker.maxHP * 2
+                return attacker.currentHP < attacker.maxHP && attacker.healBlockRounds == 0
             case .rest:
-                return attacker.currentHP * 2 <= attacker.maxHP
-                    || (attacker.status != nil && attacker.status != .sleep)
+                return attacker.currentHP < attacker.maxHP && attacker.healBlockRounds == 0
             case .cureStatus:
                 return attacker.status != nil && attacker.status != .sleep
             case .statSelf(let list):
