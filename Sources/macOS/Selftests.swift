@@ -871,6 +871,25 @@ private func selftestRaisingIfRequested() {
         let savePath = (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!)
             .appendingPathComponent("PokemonMouseFollower/raising.json")
         print("save exists=\(FileManager.default.fileExists(atPath: savePath.path)) at \(savePath.path)")
+        // Only the top-left pixel is filled. Exercise screen coordinates,
+        // a nonzero monitor origin and the top-down image row convention.
+        do {
+            let pixels: [UInt8] = [255, 0, 0, 255] + Array(repeating: 0, count: 12)
+            let img = PlatformImageIO.makeImage(RGBABuffer(width: 2, height: 2, pixels: pixels))!
+            let sprite = BattleHitSprite(image: img, frame: CGRect(x: -60, y: 50, width: 20, height: 20))
+            precondition(sprite.contains(CGPoint(x: -55, y: 65)))
+            precondition(!sprite.contains(CGPoint(x: -55, y: 55)))
+            precondition(!sprite.contains(CGPoint(x: -45, y: 65)))
+            precondition(!sprite.contains(CGPoint(x: -61, y: 65)))
+            var gesture = PartnerDoubleClick()
+            precondition(!gesture.accept(hit: true, count: 2))
+            precondition(!gesture.accept(hit: true, count: 1))
+            precondition(!gesture.accept(hit: false, count: 2))
+            precondition(!gesture.accept(hit: true, count: 1))
+            precondition(gesture.accept(hit: true, count: 2))
+            precondition(!gesture.accept(hit: true, count: 3))
+            print("PASS  double-click requires two partner hits")
+        }
         // Run must preserve both the selected follower and damage already taken.
         // Splash cannot damage the player or end this test encounter early.
         do {

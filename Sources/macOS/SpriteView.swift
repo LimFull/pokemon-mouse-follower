@@ -14,6 +14,18 @@ final class SpriteView: NSView {
     // Battle scene: wild sprite + an HP bar (track+fill) over each combatant,
     // plus a move-effect sprite over the hit target (D22).
     private let wildLayer = CALayer()
+    private var renderedPartner: CGImage?
+
+    // Use the actual layer rectangles, including dodge, attack pose and scale.
+    var partnerHitSprite: BattleHitSprite? {
+        guard !spriteLayer.isHidden, spriteLayer.opacity > 0, let image = renderedPartner else { return nil }
+        return BattleHitSprite(image: image, frame: spriteLayer.frame.offsetBy(dx: screenOrigin.x, dy: screenOrigin.y))
+    }
+
+    func wildHitSprite(_ scene: BattleScene) -> BattleHitSprite? {
+        guard !wildLayer.isHidden, wildLayer.opacity > 0 else { return nil }
+        return BattleHitSprite(image: scene.wildFrame, frame: wildLayer.frame.offsetBy(dx: screenOrigin.x, dy: screenOrigin.y))
+    }
     private let effectLayer = CALayer()
     private let itemLayer = CALayer()
     private let pHPTrack = CALayer(); private let pHPFill = CALayer()
@@ -376,6 +388,7 @@ final class SpriteView: NSView {
 
     func render(_ frame: CGImage?, globalPos: CGPoint, shadow: ShadowAnchor,
                 rotation: CGFloat = 0, glow: CGFloat = 0) {
+        renderedPartner = frame
         guard let frame else {
             spriteLayer.isHidden = true; shadowLayer.isHidden = true; glowLayer.isHidden = true
             return
