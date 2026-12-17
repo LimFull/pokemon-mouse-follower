@@ -199,7 +199,8 @@ final class SpriteView: NSView {
         if let lv = scene.wildLevel {
             let fs = min(16, max(9, 6 * s))
             let font = NSFont.rounded(fs, .bold)
-            let tag = scene.wildName.map { "\($0) Lv.\(lv)" } ?? "Lv.\(lv)"
+            let level = Localization.level(lv, prefix: "Lv.")
+            let tag = scene.wildName.map { "\($0) \(level)" } ?? level
             levelLabel.isHidden = false
             levelLabel.contentsScale = bs
             levelLabel.font = font

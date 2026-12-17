@@ -242,7 +242,7 @@ final class RaisingPanelView: NSView {
         slider.isContinuous = true
         slider.translatesAutoresizingMaskIntoConstraints = false
         slider.widthAnchor.constraint(equalToConstant: 130).isActive = true
-        let value = monoLabel(String(format: "%.0fm", AppSettings.shared.encounterMinutes), 12, .semibold)
+        let value = monoLabel(String(format: Localization.table["format.minutes"] ?? "%.0fm", AppSettings.shared.encounterMinutes), 12, .semibold)
         value.textColor = Palette.ink
         encounterValueLabel = value
         let row = NSStackView(views: [label, slider, value])
@@ -254,7 +254,7 @@ final class RaisingPanelView: NSView {
 
     @objc private func encounterChanged(_ sender: NSSlider) {
         AppSettings.shared.encounterMinutes = CGFloat(sender.doubleValue)
-        encounterValueLabel?.stringValue = String(format: "%.0fm", sender.doubleValue)
+        encounterValueLabel?.stringValue = String(format: Localization.table["format.minutes"] ?? "%.0fm", sender.doubleValue)
     }
 
     @objc private func wildSpawnToggled(_ sender: NSButton) {
@@ -674,8 +674,8 @@ final class RaisingPanelView: NSView {
     @objc private func resetTapped() {
         let alert = NSAlert()
         alert.messageText = L("detail.reset")
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: Localization.table["button.confirm"] ?? "OK")
+        alert.addButton(withTitle: Localization.table["button.cancel"] ?? "Cancel")
         if alert.runModal() == .alertFirstButtonReturn {
             RaisingState.shared.reset()
             detailIndex = nil
@@ -728,7 +728,7 @@ final class RaisingPanelView: NSView {
         sprite.heightAnchor.constraint(equalToConstant: 68).isActive = true
 
         let g = L("detail.gender.\(mon.gender.rawValue)")
-        let typeRow = NSStackView(views: [monoLabel("\(L("detail.level"))\(mon.level)", 12, .medium)])
+        let typeRow = NSStackView(views: [monoLabel(Localization.level(mon.level), 12, .medium)])
         typeRow.orientation = .horizontal
         typeRow.alignment = .centerY
         typeRow.spacing = 6
@@ -763,12 +763,16 @@ final class RaisingPanelView: NSView {
 
         // Stats block (EoS model: no Speed stat).
         let st = GameData.stats(s, level: mon.level, ivs: mon.ivs)
+        func statLine(_ key: String, _ fallback: String, _ value: Int) -> String {
+            let label = Localization.table["panel." + key].map { $0 + "   " } ?? fallback
+            return label + String(format: "%4d", value)
+        }
         let statsText = [
-            String(format: "ATTACK   %4d", st.atk),
-            String(format: "DEFENSE  %4d", st.def),
-            String(format: "SP.ATK   %4d", st.spAtk),
-            String(format: "SP.DEF   %4d", st.spDef),
-            String(format: "SPEED    %4d", st.spe),
+            statLine("atk", "ATTACK   ", st.atk),
+            statLine("def", "DEFENSE  ", st.def),
+            statLine("spa", "SP.ATK   ", st.spAtk),
+            statLine("spd", "SP.DEF   ", st.spDef),
+            statLine("spe", "SPEED    ", st.spe),
         ].joined(separator: "\n")
         inner.addArrangedSubview(divider())
         inner.addArrangedSubview(monoLabel(statsText, 12, .medium))
@@ -961,8 +965,8 @@ final class RaisingPanelView: NSView {
         let a = NSAlert()
         a.messageText = L("detail.release")
         a.informativeText = Characters.displayName(dex: mon.dex)
-        a.addButton(withTitle: "OK")
-        a.addButton(withTitle: "Cancel")
+        a.addButton(withTitle: Localization.table["button.confirm"] ?? "OK")
+        a.addButton(withTitle: Localization.table["button.cancel"] ?? "Cancel")
         if a.runModal() == .alertFirstButtonReturn {
             RaisingState.shared.release(at: i)
             detailIndex = nil
@@ -1176,7 +1180,7 @@ final class StatusBadge: NSView {
         wantsLayer = true
         layer?.cornerRadius = 4
         layer?.backgroundColor = color.withAlphaComponent(0.9).cgColor
-        let l = NSTextField(labelWithString: abbr)
+        let l = NSTextField(labelWithString: Localization.table["status." + key] ?? abbr)
         l.font = .monospacedSystemFont(ofSize: 10, weight: .bold)
         l.textColor = .white
         l.translatesAutoresizingMaskIntoConstraints = false
@@ -1262,7 +1266,7 @@ final class PartyRowView: NSView {
         sprite.imageScaling = .scaleProportionallyUpOrDown
         addSubview(sprite)
 
-        var title = "\(Characters.displayName(folder))   \(L("detail.level"))\(mon.level)"
+        var title = "\(Characters.displayName(folder))   \(Localization.level(mon.level))"
         if isActive { title = "▶ " + title }
         let name = NSTextField(labelWithString: title)
         name.font = .rounded(13, .semibold)
@@ -1295,7 +1299,7 @@ final class PartyRowView: NSView {
             let b = NSButton(title: "", target: self, action: #selector(sendOutTapped))
             b.isBordered = false
             if let img = NSImage(systemSymbolName: "arrowshape.right.circle.fill",
-                                 accessibilityDescription: "send out")?
+                                 accessibilityDescription: L("detail.sendout"))?
                 .withSymbolConfiguration(.init(pointSize: 19, weight: .semibold)) {
                 b.image = img
                 b.contentTintColor = .systemBlue

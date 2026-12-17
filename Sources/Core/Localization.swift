@@ -9,7 +9,7 @@ import Foundation
 func L(_ key: String) -> String { Localization.table[key] ?? key }
 
 enum Localization {
-    static let supported = ["en", "ko", "ja"]
+    static let supported = ["en", "ko", "ja", "zh-Hans"]
 
     static let table: [String: String] = {
         let lang = pickLanguage()
@@ -22,13 +22,34 @@ enum Localization {
 
     /// settings override ("auto" = follow the system) > system language > en.
     static func pickLanguage() -> String {
-        let override = AppSettings.shared.language
+        pickLanguage(override: AppSettings.shared.language, preferred: platformPreferredLanguages())
+    }
+
+    static func pickLanguage(override: String, preferred: [String]) -> String {
         if supported.contains(override) { return override }
-        for lang in platformPreferredLanguages() {
-            let code = lang.lowercased()
-            if let hit = supported.first(where: { code.hasPrefix($0) }) { return hit }
+        for lang in preferred {
+            let code = lang.lowercased().replacingOccurrences(of: "_", with: "-")
+            let parts = code.split(separator: "-")
+            if parts.first == "zh" {
+                // Accept both BCP 47 scripts and Windows' region-only locales.
+                guard !parts.contains("hant") else { continue }
+                if parts.contains("hans") || code == "zh" || code == "zh-cn" || code == "zh-sg" {
+                    return "zh-Hans"
+                }
+            } else if let language = parts.first, supported.contains(String(language)) {
+                return String(language)
+            }
         }
         return "en"
+    }
+
+    static func level(_ n: Int, prefix: String? = nil) -> String {
+        if let format = table["format.level"] { return String(format: format, n) }
+        return (prefix ?? L("detail.level")) + String(n)
+    }
+
+    static func typeName(_ type: String, fallback: String) -> String {
+        table["type." + type.lowercased()] ?? fallback
     }
 
     static func load(_ code: String) -> [String: String]? {

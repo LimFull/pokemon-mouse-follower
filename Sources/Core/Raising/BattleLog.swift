@@ -247,7 +247,8 @@ enum BattleLog {
         }
         // Dynamic tags carrying a payload (type/move name/count).
         if s.hasPrefix("became ") {
-            return [LF("log.tag.became", name, String(s.dropFirst("became ".count)))]
+            let type = String(s.dropFirst("became ".count))
+            return [LF("log.tag.became", name, Localization.typeName(type, fallback: type))]
         }
         if s.hasPrefix("copied ") {
             return [LF("log.tag.copied", name, String(s.dropFirst("copied ".count)))]

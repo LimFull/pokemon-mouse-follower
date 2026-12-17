@@ -361,7 +361,7 @@ final class SettingsWindowController: NSObject {
     private func fmt(_ tag: Int, _ v: CGFloat) -> String {
         switch tag {
         case 2: return String(format: "%.1f×", v)
-        case 3: return String(format: "%.0fs", v)
+        case 3: return String(format: Localization.table["format.seconds"] ?? "%.0fs", v)
         default: return String(format: "%.0f", v)
         }
     }

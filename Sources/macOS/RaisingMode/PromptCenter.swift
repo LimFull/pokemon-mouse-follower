@@ -83,13 +83,13 @@ final class PromptCenter: NSObject {
         let caughtName = Characters.displayName(dex: mon.dex)
         var buttons: [(String, () -> Void)] = RaisingState.shared.party.enumerated().map { (i, member) in
             let name = Characters.displayName(dex: member.dex)
-            return ("\(L("detail.release")): \(name)  Lv\(member.level)", {
+            return ("\(L("detail.release")): \(name)  \(Localization.level(member.level, prefix: "Lv"))", {
                 RaisingState.shared.resolveCapture(mon, releasing: i)
             })
         }
         buttons.append((L("prompt.full.keep"), {}))   // abandon the new catch
         present(title: L("prompt.full.title"),
-                subtitle: "\(L("prompt.caught.title")): \(caughtName)  Lv\(mon.level)",
+                subtitle: "\(L("prompt.caught.title")): \(caughtName)  \(Localization.level(mon.level, prefix: "Lv"))",
                 buttons: buttons)
     }
 

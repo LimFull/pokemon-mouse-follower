@@ -409,15 +409,15 @@ final class SettingsDialog {
                                   id: idRaisingHotkey, x: ctrlX, y: y, w: 170, h: 24, style: DWORD(WS_TABSTOP))
         y += rowH + 6
 
-        // Language (Windows-only, W10): auto / en / ko / ja; needs a restart.
+        // Language (Windows-only, W10): auto / en / ko / ja / zh-Hans; needs a restart.
         label(L("label.language"), y)
         let lang = child("COMBOBOX", "", id: idLanguage, x: ctrlX, y: y, w: ctrlW, h: 200,
                          style: DWORD(CBS_DROPDOWNLIST))
-        for item in [L("language.auto"), "English", "한국어", "日本語"] {
+        for item in [L("language.auto"), "English", "한국어", "日本語", "简体中文"] {
             sendString(lang, kCB_ADDSTRING, 0, item)
         }
         send(lang, kCB_SETCURSEL,
-             WPARAM(["auto", "en", "ko", "ja"].firstIndex(of: s.language) ?? 0))
+             WPARAM((["auto"] + Localization.supported).firstIndex(of: s.language) ?? 0))
         y += rowH
         _ = child("STATIC", L("language.note"), id: 0, x: ctrlX, y: y, w: 240, h: 18, style: 0)
         y += 30
@@ -471,7 +471,8 @@ final class SettingsDialog {
             NotificationCenter.default.post(name: .raisingIconChanged, object: nil)
         case idLanguage where code == kCBN_SELCHANGE:
             let i = Int(send(controls[idLanguage], kCB_GETCURSEL))
-            s.language = ["auto", "en", "ko", "ja"][max(0, min(3, i))]
+            let options = ["auto"] + Localization.supported
+            s.language = options.indices.contains(i) ? options[i] : "auto"
         default:
             break
         }

@@ -199,7 +199,7 @@ final class AppSettings {
             d.set(Double(p.y), "raisingIconY")
         }
     }
-    // UI language: "auto" follows the system; "en"/"ko"/"ja" force one (W10).
+    // UI language: "auto" follows the system; "en"/"ko"/"ja"/"zh-Hans" force one (W10).
     var language: String {
         get { d.string("language") ?? "auto" }
         set { d.set(newValue, "language") }

@@ -21,7 +21,7 @@ A macOS menu-bar app: a Pokémon character wanders your screen and follows the m
 - 🐱 **251 Pokémon (Gen 1 & 2)** — pick one in the GUI
 - 🎮 **Raising mode** — starters, wild encounters, on-screen auto battles, EXP/evolution, catching, a six-mon party and a bag
 - 🎨 **Alt-color variants** — alternate palettes for the 124 Pokémon that have them
-- 🌏 **Localized** — English / Korean / Japanese (UI + Pokémon names)
+- 🌏 **Localized** — English / Korean / Japanese / Simplified Chinese (UI + Pokémon names)
 - 🖥️ **Click-through transparent overlay** — never blocks the apps underneath
 - 🖥️🖥️ **Multi-monitor** — crosses between displays seamlessly
 
@@ -137,6 +137,8 @@ animations/<number>/      Per-character sprite sheets + AnimData.xml
 Each character folder has `Idle-Anim.png`, `Walk-Anim.png`, `Sleep-Anim.png` and an `AnimData.xml` with frame-size info. Frame sizes differ per character, and the app slices them dynamically by reading `AnimData.xml`.
 
 ## Credits
+
+- Simplified Chinese names use the [PokéAPI species and move name tables](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv). The localized move summaries follow the bundled game data.
 
 - Sprites: [PMD Sprite Collab](https://sprites.pmdcollab.org/#/) — community-made pixel animations (assets downloaded from `spriteserver.pmdcollab.org`).
 - Pokémon © Nintendo / Creatures Inc. / GAME FREAK inc.

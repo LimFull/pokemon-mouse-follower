@@ -28,6 +28,19 @@ func runCoreSelftestsIfRequested() {
     // Localization: the shared .strings parser resolves keys.
     check(L("log.crit") != "log.crit", "strings table resolves (log.crit = \(L("log.crit")))")
 
+    for locale in ["zh-Hans-CN", "zh_CN", "zh-SG"] {
+        check(Localization.pickLanguage(override: "auto", preferred: [locale]) == "zh-Hans",
+              "Simplified Chinese locale " + locale)
+    }
+    check(Localization.pickLanguage(override: "auto", preferred: ["zh-Hant-TW", "ja-JP"]) == "ja",
+          "Traditional Chinese falls through to the next preference")
+    check(Localization.pickLanguage(override: "ko", preferred: ["zh-CN"]) == "ko", "language override wins")
+    let zh = Localization.load("zh-Hans") ?? [:]
+    check(zh["pokemon.004"] == "小火龙" && zh["move.name.217"] == "叫声", "Chinese species and move names")
+    check((1...251).allSatisfy { zh["pokemon." + Characters.folder(dex: $0)] != nil }, "Chinese Pokédex")
+    let en = Localization.load("en") ?? [:]
+    check(!en.isEmpty && en.keys.allSatisfy { zh[$0] != nil }, "Chinese UI covers English keys")
+
     // Game data from the bundle.
     print("GameData: species=\(GameData.species.count) moves=\(GameData.moves.count) starters=\(GameData.starters.count) typechart=\(TypeChart.chart.count)")
     check(GameData.species.count == 251, "species.json loaded (251)")

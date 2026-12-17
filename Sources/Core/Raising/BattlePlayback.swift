@@ -892,7 +892,8 @@ final class BattleController: LiveBattleBridge {
             return String(format: L("float.tag.copied"), String(body.dropFirst("copied ".count)))
         }
         if body.hasPrefix("became ") {
-            return String(format: L("float.tag.became"), String(body.dropFirst("became ".count)))
+            let type = String(body.dropFirst("became ".count))
+            return String(format: L("float.tag.became"), Localization.typeName(type, fallback: type))
         }
         if body.hasPrefix("stockpiled x") {
             return String(format: L("float.tag.stockpile"), String(body.dropFirst("stockpiled x".count)))
@@ -1674,7 +1675,7 @@ final class BattleController: LiveBattleBridge {
                         expFrac = 1
                         let t = Double(elapsed - at) / Double(max(1, ticks))
                         let scale = AppSettings.shared.scale
-                        floatText = "Level Up! Lv.\(level)"
+                        floatText = String(format: Localization.table["float.levelUp"] ?? "Level Up! Lv.%d", level)
                         floatPos = CGPoint(x: playerPos.x,
                                            y: playerPos.y + (28 + CGFloat(t) * 16) * scale)
                         floatAlpha = 1.0 - t * 0.6
