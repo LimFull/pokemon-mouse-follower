@@ -67,6 +67,20 @@ struct BattleScene {
 final class BattleController: LiveBattleBridge {
     private var fixedTimer = FixedEncounterTimer()
     private var wasFixed = false
+    var encountersPaused = false
+    private var randomDurationTicks = 0
+    var wildIsPresent: Bool { phase == .present }
+
+    /// Read the actual running clocks. Rendering the settings must never roll a new delay.
+    var encounterCountdown: (remaining: Double, total: Double)? {
+        let s = AppSettings.shared
+        guard !isBattling, !encountersPaused, s.raisingMode, s.wildSpawnsEnabled else { return nil }
+        if s.useFixedEncounters && !fast {
+            return fixedTimer.countdown(at: ProcessInfo.processInfo.systemUptime, seconds: s.fixedEncounterSeconds)
+        }
+        guard phase == .idle, !wasFixed, randomDurationTicks > 0, cooldownBasisMinutes == s.encounterMinutes else { return nil }
+        return (Double(spawnCooldown)/60, Double(randomDurationTicks)/60)
+    }
 
     func resetEncounterClock() {
         fixedTimer.reset()
@@ -1873,7 +1887,8 @@ final class BattleController: LiveBattleBridge {
         cooldownBasisMinutes = AppSettings.shared.encounterMinutes
         if fast { return 60 * 4 }   // 4s for testing
         let avg = Double(AppSettings.shared.encounterMinutes) * 60   // seconds
-        return Int(Double.random(in: (avg * 0.75)...(avg * 1.25))) * 60
+        randomDurationTicks = Int(Double.random(in: (avg * 0.75)...(avg * 1.25))) * 60
+        return randomDurationTicks
     }
 }
 
@@ -1883,6 +1898,11 @@ struct FixedEncounterTimer {
     private var deadline: TimeInterval?
     private var interval = 0
     var isArmed: Bool { deadline != nil }
+
+    func countdown(at now: TimeInterval, seconds: Int) -> (remaining: Double, total: Double)? {
+        guard let end = deadline, seconds == interval else { return nil }
+        return (max(0, end - now), Double(interval))
+    }
 
     mutating func reset() {
         deadline = nil

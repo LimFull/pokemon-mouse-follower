@@ -318,7 +318,18 @@
 "language.note" = "Applies after restart";
 
 /* Optional fixed encounter interval (macOS). */
-"encounter.fixed" = "Fixed interval";
+"encounter.fixed" = "Fixed";
 "encounter.seconds" = "seconds";
 "encounter.fixed.tip" = "Refresh a wandering wild at this interval. Battles finish before the next countdown starts.";
 "encounter.range" = "Enter a whole number from 1 to 86400.";
+"encounter.random" = "Random";
+"encounter.minutes" = "min";
+"encounter.random.tip" = "Set the mean to 5–90 minutes. The delay varies by ±25%.";
+"encounter.next" = "Next";
+"encounter.off" = "Off";
+"encounter.paused" = "Paused";
+"encounter.battle" = "In battle";
+"encounter.recalled" = "Recalled";
+"encounter.recover" = "Recovery";
+"encounter.present" = "Wild present";
+"encounter.waiting" = "Waiting";

@@ -1603,7 +1603,18 @@
 "type.neutral" = "无属性";
 
 /* Optional fixed encounter interval (macOS). */
-"encounter.fixed" = "固定间隔";
+"encounter.fixed" = "固定";
 "encounter.seconds" = "秒";
 "encounter.fixed.tip" = "按固定间隔更换未交战的野生宝可梦。对战结束后重新计时。";
 "encounter.range" = "请输入 1 到 86400 之间的整数。";
+"encounter.random" = "随机";
+"encounter.minutes" = "分钟";
+"encounter.random.tip" = "设置平均间隔（5 到 90 分钟），实际间隔随机浮动 25%。";
+"encounter.next" = "下次出现";
+"encounter.off" = "已关闭";
+"encounter.paused" = "已暂停";
+"encounter.battle" = "对战中";
+"encounter.recalled" = "已收回";
+"encounter.recover" = "恢复中";
+"encounter.present" = "已出现";
+"encounter.waiting" = "等待中";
