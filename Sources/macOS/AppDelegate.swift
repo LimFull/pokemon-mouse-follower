@@ -22,6 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let raisingIcon = RaisingShortcutIcon()
     private let pauseHotkey = GlobalHotkey(id: 1)
     private let raisingHotkey = GlobalHotkey(id: 2)
+    private let runHotkey = GlobalHotkey(id: 3)
+    private var runMenuItem: NSMenuItem?
+    private var runKeyActive = false
     private var pauseMenuItem: NSMenuItem?
     // Self-update: retained for the lifetime of a download so the delegate lives.
     private var updateInProgress = false
@@ -53,6 +56,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Global hotkeys: fire anywhere. Pause hides everything (e.g. before a
         // screen recording); the raising hotkey toggles the raising window.
         // Both re-bound live when changed in settings.
+        runHotkey.install()
+        runHotkey.onFire = { [weak self] in self?.runFromWild() }
         pauseHotkey.install()
         pauseHotkey.onFire = { [weak self] in self?.setRunning(!(self?.running ?? true)) }
         raisingHotkey.install()
@@ -167,6 +172,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         menu.addItem(menuItem(L("menu.settings"), action: #selector(showSettings), key: ","))
         menu.addItem(menuItem(L("menu.raising"), action: #selector(showRaisingPanel), key: "r"))
+        let run = menuItem(L("battle.run"), action: #selector(runFromWild))
+        run.isHidden = true
+        runMenuItem = run
+        menu.addItem(run)
         let pause = menuItem(L("menu.pause"), action: #selector(toggleRunning), key: "p")
         pauseMenuItem = pause
         menu.addItem(pause)
@@ -242,6 +251,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let playerPos = evolving ? evolution.position : controller.position
         let scene = battle.update(playerGlobalPos: playerPos)
+        updateRunControl()
         // Transform (D2): while the battle shows the follower as another
         // species, load that species' sheets; restore the real follower the
         // tick the override ends (setCharacter dedupes repeated calls).
@@ -311,6 +321,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc private func runFromWild() {
+        if running, battle.requestRun() {
+            updateRunControl()
+            NotificationCenter.default.post(name: .raisingChanged, object: nil)
+        }
+    }
+
+    // Register Option-Shift-R only during an escapable battle. Never take a
+    // global shortcut while the user is doing something else on the desktop.
+    private func updateRunControl() {
+        let active = running && battle.canRun
+        guard active != runKeyActive else { return }
+        runKeyActive = active
+        runMenuItem?.isHidden = !active
+        if active {
+            runHotkey.bind(keyCode: 15, modifiers: 0x0A00) // kVK_ANSI_R, Option-Shift
+        } else {
+            runHotkey.unbind()
+        }
+    }
+
     @objc private func showSettings() {
         if settingsController == nil {
             settingsController = SettingsWindowController(controller: controller)
@@ -339,6 +370,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// or shows the overlays and keeps the menu title in step.
     func setRunning(_ value: Bool) {
         running = value
+        updateRunControl()
         pauseMenuItem?.title = running ? L("menu.pause") : L("menu.resume")
         for (_, view) in overlays { view.isHidden = !running }
     }

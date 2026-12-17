@@ -1,3 +1,6 @@
+"battle.run" = "도망가기  ⌥⇧R";
+"battle.running" = "이번 턴이 끝나면 도망갑니다…";
+"battle.run.tip" = "이번 턴이 끝나면 배틀을 끝냅니다. 파트너는 체력과 상태를 유지한 채 계속 따라옵니다.";
 "menu.settings" = "설정…";
 "menu.raising" = "키우기…";
 "menu.pause" = "일시정지";

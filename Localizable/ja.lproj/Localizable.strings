@@ -1,3 +1,6 @@
+"battle.run" = "逃げる  ⌥⇧R";
+"battle.running" = "ターン終了時に逃げます…";
+"battle.run.tip" = "このターン後に戦闘を終了します。仲間の体力と状態はそのままで、引き続きついてきます。";
 "menu.settings" = "設定…";
 "menu.raising" = "育成…";
 "menu.pause" = "一時停止";

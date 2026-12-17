@@ -871,6 +871,40 @@ private func selftestRaisingIfRequested() {
         let savePath = (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!)
             .appendingPathComponent("PokemonMouseFollower/raising.json")
         print("save exists=\(FileManager.default.fileExists(atPath: savePath.path)) at \(savePath.path)")
+        // Run must preserve both the selected follower and damage already taken.
+        // Splash cannot damage the player or end this test encounter early.
+        do {
+            let previousMode = AppSettings.shared.raisingMode
+            let previousWild = AppSettings.shared.wildSpawnsEnabled
+            AppSettings.shared.raisingMode = true
+            AppSettings.shared.wildSpawnsEnabled = true
+            defer {
+                AppSettings.shared.raisingMode = previousMode
+                AppSettings.shared.wildSpawnsEnabled = previousWild
+            }
+            st.startNewGame(dex: 4)
+            let before = st.active!
+            let startHP = before.maxHP - 2
+            st.applyBattleState(hp: startHP, status: nil, at: st.save.activeIndex)
+            let controller = BattleController()
+            precondition(!controller.requestRun())
+            controller.forceEncounter(dex: 113, moves: [254])
+            _ = controller.update(playerGlobalPos: .zero)
+            precondition(controller.canRun)
+            let queued = controller.requestRun()
+            precondition(queued && controller.runPending && !controller.canRun)
+            var ended = false
+            for _ in 0..<1500 {
+                if controller.update(playerGlobalPos: .zero) == nil {
+                    ended = true
+                    break
+                }
+            }
+            precondition(ended && !controller.isBattling && !controller.runPending)
+            precondition(st.active?.dex == before.dex && st.active?.currentHP == startHP)
+            precondition(st.active?.exp == before.exp)
+            print("PASS  Run away keeps partner, HP and EXP; wild despawns")
+        }
         st.reset()   // leave no test state behind
         exit(0)
     }

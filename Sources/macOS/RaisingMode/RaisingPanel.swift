@@ -56,6 +56,7 @@ final class RaisingPanelView: NSView {
     /// members' revive countdown.
     private var countdownTimer: Timer?
     private var timerTicks = 0
+    private var showedBattle = false
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         countdownTimer?.invalidate()
@@ -64,7 +65,7 @@ final class RaisingPanelView: NSView {
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             guard let self, self.window != nil else { return }
             self.timerTicks += 1
-            if BattleController.current?.isBattling == true { self.refresh(); return }
+            if self.showedBattle || BattleController.current?.isBattling == true { self.refresh(); return }
             if self.timerTicks % 60 == 0,
                RaisingState.shared.party.contains(where: { $0.isFainted }) { self.refresh() }
         }
@@ -93,6 +94,15 @@ final class RaisingPanelView: NSView {
             root.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
         ])
 
+        showedBattle = BattleController.current?.isBattling == true
+        if showedBattle, let battle = BattleController.current {
+            let title = battle.runPending ? L("battle.running") : L("battle.run")
+            let run = NSButton(title: title, target: self, action: #selector(runFromWild))
+            run.bezelStyle = .rounded
+            run.isEnabled = battle.canRun
+            run.toolTip = L("battle.run.tip")
+            root.addArrangedSubview(run)
+        }
         if !RaisingState.shared.hasActiveGame {
             buildEmpty(root)
         } else if let i = detailIndex, RaisingState.shared.party.indices.contains(i) {
@@ -101,6 +111,12 @@ final class RaisingPanelView: NSView {
             buildList(root)
         }
         onContentChanged?()
+    }
+
+    @objc private func runFromWild() {
+        if BattleController.current?.requestRun() == true {
+            NotificationCenter.default.post(name: .raisingChanged, object: nil)
+        }
     }
 
     // MARK: empty state (starter picker)

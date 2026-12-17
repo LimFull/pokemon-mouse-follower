@@ -1,3 +1,6 @@
+"battle.run" = "Run away  ⌥⇧R";
+"battle.running" = "Escaping after this turn…";
+"battle.run.tip" = "End the encounter after this turn. Your partner keeps following you with its current HP and status.";
 "menu.settings" = "Settings…";
 "menu.raising" = "Raising…";
 "menu.pause" = "Pause";
