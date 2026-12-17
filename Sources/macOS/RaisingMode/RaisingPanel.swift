@@ -197,6 +197,7 @@ final class RaisingPanelView: NSView {
         root.setCustomSpacing(16, after: root.arrangedSubviews.last ?? root)
         root.addArrangedSubview(sectionLabel("⚙︎ " + L("raising.settings")))
         root.addArrangedSubview(encounterRow())
+        root.addArrangedSubview(fixedIntervalRow())
         let wildCB = NSButton(checkboxWithTitle: L("label.wildspawn"), target: self,
                               action: #selector(wildSpawnToggled(_:)))
         wildCB.state = AppSettings.shared.wildSpawnsEnabled ? .on : .off
@@ -232,6 +233,53 @@ final class RaisingPanelView: NSView {
     // MARK: raising settings
 
     private var encounterValueLabel: NSTextField?
+    private weak var minuteSlider: NSSlider?
+    private weak var secondsField: NSTextField?
+
+    private func fixedIntervalRow() -> NSStackView {
+        let settings = AppSettings.shared
+        let toggle = NSButton(checkboxWithTitle: L("encounter.fixed"),
+                              target: self, action: #selector(fixedToggled(_:)))
+        toggle.state = settings.useFixedEncounters ? .on : .off
+        toggle.font = .rounded(12, .medium)
+        toggle.toolTip = L("encounter.fixed.tip")
+
+        let field = NSTextField(string: String(settings.fixedEncounterSeconds))
+        field.alignment = .right
+        field.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        field.isEnabled = settings.useFixedEncounters
+        field.target = self
+        field.action = #selector(secondsChanged(_:))
+        field.cell?.sendsActionOnEndEditing = true
+        field.widthAnchor.constraint(equalToConstant: 60).isActive = true
+        field.toolTip = L("encounter.range")
+        field.setAccessibilityLabel(L("encounter.fixed") + " " + L("encounter.seconds"))
+        secondsField = field
+        let row = NSStackView(views: [toggle, field, monoLabel(L("encounter.seconds"), 12, .medium)])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 8
+        return row
+    }
+
+    @objc private func fixedToggled(_ sender: NSButton) {
+        let fixed = sender.state == .on
+        AppSettings.shared.useFixedEncounters = fixed
+        minuteSlider?.isEnabled = !fixed
+        encounterValueLabel?.alphaValue = fixed ? 0.45 : 1
+        secondsField?.isEnabled = fixed
+        if fixed, let field = secondsField { window?.makeFirstResponder(field) }
+    }
+
+    @objc private func secondsChanged(_ sender: NSTextField) {
+        if let seconds = AppSettings.parseFixedSeconds(sender.stringValue) {
+            AppSettings.shared.fixedEncounterSeconds = seconds
+        } else {
+            NSSound.beep()
+        }
+        sender.stringValue = String(AppSettings.shared.fixedEncounterSeconds)
+    }
+
 
     private func encounterRow() -> NSStackView {
         let label = monoLabel(L("label.encounter"), 12, .medium)
@@ -239,11 +287,14 @@ final class RaisingPanelView: NSView {
                               minValue: AppSettings.encounterRange.lowerBound,
                               maxValue: AppSettings.encounterRange.upperBound,
                               target: self, action: #selector(encounterChanged(_:)))
+        minuteSlider = slider
+        slider.isEnabled = !AppSettings.shared.useFixedEncounters
         slider.isContinuous = true
         slider.translatesAutoresizingMaskIntoConstraints = false
         slider.widthAnchor.constraint(equalToConstant: 130).isActive = true
         let value = monoLabel(String(format: Localization.table["format.minutes"] ?? "%.0fm", AppSettings.shared.encounterMinutes), 12, .semibold)
         value.textColor = Palette.ink
+        value.alphaValue = slider.isEnabled ? 1 : 0.45
         encounterValueLabel = value
         let row = NSStackView(views: [label, slider, value])
         row.orientation = .horizontal

@@ -101,6 +101,7 @@ Turn the follower into a Pokémon you actually raise. Flip **Raising mode** on i
 
 - 🌱 **Starters** — begin with one of the six classic Gen 1/2 starters
 - ⚔️ **Wild encounters** — wild Pokémon spawn on your desktop and wander; walk into one and an auto battle plays out on the overlay with type match-ups, move effects and status conditions (sleep, burn, paralysis, freeze, confusion, …)
+- **Fixed interval (macOS)** — In Settings → Raising mode, enable **Fixed interval** and enter 1–86,400 seconds. Press Return or leave the field to apply. A new wild replaces an unengaged one at each interval. Battles finish uninterrupted, then the countdown restarts. Uncheck the option to use the original randomized minute interval.
 - ✨ **EXP → levels → evolution** — wins grant EXP; a "Level Up!" tag floats over the follower, new moves are learned (with a replace prompt at four), and evolutions play the classic white-out scene
 - 🔴 **Catching** — enable capture in the bag and balls fly automatically when a weakened or statused wild looks catchable; party of up to six, swap who follows the cursor
 - 🎒 **Bag & items** — items drop on the desktop and are picked up by walking over them; potions, balls and evolution items are used from the panel

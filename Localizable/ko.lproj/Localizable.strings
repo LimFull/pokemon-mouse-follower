@@ -1466,3 +1466,9 @@
 "label.language" = "언어";
 "language.auto" = "시스템 언어";
 "language.note" = "재시작 후 적용";
+
+/* Optional fixed encounter interval (macOS). */
+"encounter.fixed" = "고정 간격";
+"encounter.seconds" = "초";
+"encounter.fixed.tip" = "배틀 중이 아닐 때 야생 포켓몬을 교체합니다. 배틀이 끝나면 다시 시간을 잽니다.";
+"encounter.range" = "1에서 86400 사이의 정수를 입력하세요.";

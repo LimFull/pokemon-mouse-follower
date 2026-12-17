@@ -28,7 +28,7 @@ func runCoreSelftestsIfRequested() {
     // Localization: the shared .strings parser resolves keys.
     check(L("log.crit") != "log.crit", "strings table resolves (log.crit = \(L("log.crit")))")
 
-    for locale in ["zh-Hans-CN", "zh_CN", "zh-SG"] {
+    for locale in ["zh-Hans-CN", "zh_CN", "zh-SG", "zh_CN.UTF-8", "zh-CN-u-nu-hanidec"] {
         check(Localization.pickLanguage(override: "auto", preferred: [locale]) == "zh-Hans",
               "Simplified Chinese locale " + locale)
     }
@@ -40,6 +40,20 @@ func runCoreSelftestsIfRequested() {
     check((1...251).allSatisfy { zh["pokemon." + Characters.folder(dex: $0)] != nil }, "Chinese Pokédex")
     let en = Localization.load("en") ?? [:]
     check(!en.isEmpty && en.keys.allSatisfy { zh[$0] != nil }, "Chinese UI covers English keys")
+
+    // A simulated clock keeps the test deterministic and independent of frame rate.
+    var clock = FixedEncounterTimer()
+    check(!clock.due(at: 0, seconds: 45) && !clock.due(at: 44.99, seconds: 45)
+          && clock.due(at: 45, seconds: 45) && clock.due(at: 90, seconds: 45), "fixed cadence")
+    check(!clock.due(at: 100, seconds: 10) && clock.due(at: 110, seconds: 10), "edited interval restarts")
+    check(clock.due(at: 200, seconds: 10) && !clock.due(at: 200, seconds: 10), "no catch-up burst")
+    clock.reset()
+    check(!clock.isArmed && !clock.due(at: 300, seconds: 10), "resume waits a full interval")
+    check(["", "0", "-1", "3.5", "86401", "99999999999999999999999"].allSatisfy {
+        AppSettings.parseFixedSeconds($0) == nil
+    }, "reject invalid seconds")
+    check(AppSettings.parseFixedSeconds(" 45 ") == 45 && AppSettings.parseFixedSeconds("1") == 1
+          && AppSettings.parseFixedSeconds("86400") == 86400, "accept valid seconds")
 
     // Game data from the bundle.
     print("GameData: species=\(GameData.species.count) moves=\(GameData.moves.count) starters=\(GameData.starters.count) typechart=\(TypeChart.chart.count)")

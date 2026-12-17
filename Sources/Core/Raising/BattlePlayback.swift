@@ -65,6 +65,13 @@ struct BattleScene {
 }
 
 final class BattleController: LiveBattleBridge {
+    private var fixedTimer = FixedEncounterTimer()
+    private var wasFixed = false
+
+    func resetEncounterClock() {
+        fixedTimer.reset()
+    }
+
     /// The live controller (owned by the app delegate) so PartyState can route
     /// a mid-battle recall through the turn machinery (via the platform-neutral
     /// LiveBattle.current seam registered in init).
@@ -339,16 +346,38 @@ final class BattleController: LiveBattleBridge {
                 cancelBattle()
             }
         }
+        let fixed = AppSettings.shared.useFixedEncounters && !fast
+        if !fixed && wasFixed {
+            fixedTimer.reset()
+            spawnCooldown = nextSpawnDelay()
+        }
+        wasFixed = fixed
         switch phase {
-        case .idle: tickIdle()
+        case .idle:
+            if !fixed { tickIdle() }
         case .present: tickPresent()
         case .battling: tickBattling()
         case .ending: tickEnding()
         }
+        // Resolve contact first. A wild that just entered battle must not be replaced.
+        if fixed { tickFixedEncounters() }
         return scene()
     }
 
     // MARK: phases
+
+    private func tickFixedEncounters() {
+        guard !isBattling, AppSettings.shared.raisingMode, AppSettings.shared.wildSpawnsEnabled,
+              let active = RaisingState.shared.active, !active.isFainted else {
+            fixedTimer.reset()
+            return
+        }
+        // Natural expiry of a wandering wild does not postpone the next deadline.
+        guard fixedTimer.due(at: ProcessInfo.processInfo.systemUptime,
+                             seconds: AppSettings.shared.fixedEncounterSeconds) else { return }
+        if phase == .present { despawn() }
+        spawn(near: active)
+    }
 
     private func tickIdle() {
         guard AppSettings.shared.raisingMode, AppSettings.shared.wildSpawnsEnabled,
@@ -1845,5 +1874,28 @@ final class BattleController: LiveBattleBridge {
         if fast { return 60 * 4 }   // 4s for testing
         let avg = Double(AppSettings.shared.encounterMinutes) * 60   // seconds
         return Int(Double.random(in: (avg * 0.75)...(avg * 1.25))) * 60
+    }
+}
+
+/// A monotonic, opt-in schedule. One elapsed interval yields at most one spawn,
+/// even if the run loop was blocked for several intervals.
+struct FixedEncounterTimer {
+    private var deadline: TimeInterval?
+    private var interval = 0
+    var isArmed: Bool { deadline != nil }
+
+    mutating func reset() {
+        deadline = nil
+    }
+
+    mutating func due(at now: TimeInterval, seconds: Int) -> Bool {
+        guard let next = deadline, interval == seconds else {
+            interval = seconds
+            deadline = now + TimeInterval(seconds)
+            return false
+        }
+        guard now >= next else { return false }
+        deadline = now + TimeInterval(seconds)
+        return true
     }
 }

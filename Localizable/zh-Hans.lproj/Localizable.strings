@@ -25,7 +25,7 @@
 "label.distance" = "跟随距离";
 "label.speed" = "速度上限";
 "label.size" = "伙伴大小";
-"label.sleep" = "多久后入睡";
+"label.sleep" = "入睡等待时间";
 "label.altcolor" = "异色";
 "label.shadow" = "显示影子";
 "label.hidefromcapture" = "截屏时隐藏";
@@ -106,14 +106,14 @@
 "prompt.full.title" = "队伍已满";
 "prompt.full.keep" = "放走新伙伴";
 "prompt.caught.title" = "已收服";
-"move.accuracy" = "命中";
+"move.accuracy" = "命中率";
 "detail.exp.next" = "升级还需经验";
 "detail.revive.in" = "恢复倒计时";
 "detail.sendout" = "派出";
 "bag.capture" = "自动投球捕捉";
 "prompt.next.title" = "选择下一只出战的宝可梦";
 "raising.settings" = "养成设置";
-"label.wildspawn" = "出现野生宝可梦";
+"label.wildspawn" = "允许野生宝可梦出现";
 "label.itemspawn" = "随机掉落道具";
 "label.wildname" = "显示野生宝可梦名字";
 "label.damagenumbers" = "显示伤害数值";
@@ -139,7 +139,7 @@
 "log.skip.frozen" = "%@被冻住了！";
 "log.skip.paralyzed" = "%@麻痹了，无法行动！";
 "log.skip.infatuated" = "%@因着迷而无法行动！";
-"log.skip.recharging" = "%@正在恢复体力，无法行动！";
+"log.skip.recharging" = "%@需要休息，无法行动！";
 "log.skip.charging" = "%@正在蓄力！";
 "log.skip.storing" = "%@正在积蓄能量！";
 "log.skip.fled" = "%@逃走了！";
@@ -163,11 +163,11 @@
 "log.selfhit.cutownhp" = "%@削减了自己的体力！";
 "log.selfhit.drummed" = "%@消耗体力，把攻击提高到了极限！";
 "log.selfhit.memento" = "%@使出了最后的力量！";
-"log.residual.burn" = "%@受到了灼伤的伤害！";
+"log.residual.burn" = "%@因灼伤而受到伤害！";
 "log.residual.poison" = "%@因中毒而受到伤害！";
 "log.residual.seed" = "寄生种子吸取了%@的体力！";
-"log.residual.trap" = "%@受到了束缚伤害！";
-"log.residual.curse" = "%@受到了诅咒的伤害！";
+"log.residual.trap" = "%@因受到束缚而受伤了！";
+"log.residual.curse" = "%@因咒术而受到伤害！";
 "log.residual.nightmare" = "%@陷入了恶梦！";
 "log.residual.asleep" = "%@睡着了！";
 "log.residual.perish" = "%@的灭亡倒计时归零了！";
@@ -209,7 +209,7 @@
 "log.tag.statsreset" = "所有能力变化都被消除了！";
 "log.tag.mist" = "%@一方被白雾笼罩了！";
 "log.tag.wish" = "%@许下了心愿！";
-"log.tag.cursed" = "%@受到了诅咒！";
+"log.tag.cursed" = "%@中了咒术！";
 "log.tag.nightmare" = "%@陷入了恶梦！";
 "log.tag.drowsy" = "%@开始打瞌睡了！";
 "log.tag.foresaw" = "%@预知了攻击！";
@@ -220,7 +220,7 @@
 "log.tag.encore" = "%@受到了再来一次的影响！";
 "log.tag.taunt" = "%@受到了挑衅！";
 "log.tag.imprison" = "%@封住了双方共有的招式！";
-"log.tag.magiccoat" = "%@披上了魔法外衣！";
+"log.tag.magiccoat" = "%@使出了魔法反射！";
 "log.tag.magnetrise" = "%@借助电磁力浮了起来！";
 "log.tag.focusenergy" = "%@开始聚气了！";
 "log.tag.identified" = "%@被识破了！";
@@ -264,8 +264,8 @@
 "float.tag.spdefwall" = "光墙！";
 "float.tag.statsreset" = "能力变化清除！";
 "float.tag.mist" = "白雾！";
-"float.tag.wish" = "许愿！";
-"float.tag.cursed" = "诅咒！";
+"float.tag.wish" = "祈愿！";
+"float.tag.cursed" = "咒术！";
 "float.tag.nightmare" = "恶梦！";
 "float.tag.drowsy" = "困了…";
 "float.tag.foresaw" = "预知攻击！";
@@ -276,7 +276,7 @@
 "float.tag.encore" = "再来一次！";
 "float.tag.taunt" = "挑衅！";
 "float.tag.imprison" = "封印！";
-"float.tag.magiccoat" = "魔法外衣！";
+"float.tag.magiccoat" = "魔法反射！";
 "float.tag.magnetrise" = "电磁飘浮！";
 "float.tag.focusenergy" = "聚气！";
 "float.tag.identified" = "识破！";
@@ -285,7 +285,7 @@
 "float.tag.noescape" = "无法逃走！";
 "float.tag.guardswap" = "防守互换！";
 "float.tag.powerswap" = "力量互换！";
-"float.tag.luckychant" = "防止要害！";
+"float.tag.luckychant" = "幸运咒语！";
 "float.tag.disabled" = "%@被封住了！";
 "float.tag.copied" = "复制了%@！";
 "float.tag.became" = "%@属性！";
@@ -620,7 +620,7 @@
 "move.name.28" = "落石";
 "move.desc.28" = "用小块岩石攻击对手。";
 "move.name.29" = "碎岩";
-"move.desc.29" = "用拳头击碎岩石般攻击，有时会降低对手的防御。";
+"move.desc.29" = "用拳头猛击对手，有时会降低对手的防御。";
 "move.name.30" = "岩崩";
 "move.desc.30" = "让巨石落下攻击，有时会使对手畏缩。";
 "move.name.31" = "气象球";
@@ -638,7 +638,7 @@
 "move.name.37" = "烟幕";
 "move.desc.37" = "喷出烟雾，降低对手的命中率。";
 "move.name.38" = "追打";
-"move.desc.38" = "追击对手，在对手准备替换时威力提高。";
+"move.desc.38" = "追击准备被替换下场的对手时，威力加倍。";
 "move.name.39" = "连环巴掌";
 "move.desc.39" = "连续扇对手二到五次耳光。";
 "move.name.40" = "鹦鹉学舌";
@@ -670,7 +670,7 @@
 "move.name.53" = "喷射火焰";
 "move.desc.53" = "喷射猛烈的火焰，有时会使对手灼伤。";
 "move.name.54" = "气味侦测";
-"move.desc.54" = "识别对手的气味，消除闪避优势，并可击中幽灵属性的对手。";
+"move.desc.54" = "消除对手的闪避优势，使一般和格斗属性招式也能击中幽灵属性的对手。";
 "move.name.55" = "棱角化";
 "move.desc.55" = "让身体变得棱角分明，提高攻击。";
 "move.name.56" = "影子分身";
@@ -782,11 +782,11 @@
 "move.name.109" = "精神强念";
 "move.desc.109" = "使用强大的念力攻击，有时会降低对手的特防。";
 "move.name.110" = "精神突进";
-"move.desc.110" = "将精神力量集中起来猛撞，之后降低自己的特攻。";
+"move.desc.110" = "全力撞击对手，之后大幅降低自己的特攻。";
 "move.name.111" = "催眠术";
 "move.desc.111" = "施以催眠暗示，使对手睡着。";
 "move.name.112" = "吵闹";
-"move.desc.112" = "连续数回合大声攻击，期间无法入睡。";
+"move.desc.112" = "连续三回合大声攻击，期间所有宝可梦都无法入睡。";
 "move.name.113" = "喷水";
 "move.desc.113" = "喷涌海水攻击，自己的剩余体力越多，威力越高。";
 "move.name.114" = "信号光束";
@@ -866,7 +866,7 @@
 "move.name.151" = "日光束";
 "move.desc.151" = "吸收阳光后，在下一回合发射光束。";
 "move.name.152" = "音爆";
-"move.desc.152" = "用冲击波造成固定伤害。";
+"move.desc.152" = "用冲击波造成固定的 20 点伤害。";
 "move.name.153" = "飞翔";
 "move.desc.153" = "先飞上高空，下一回合俯冲攻击。";
 "move.name.154" = "撞击";
@@ -924,7 +924,7 @@
 "move.name.180" = "冰锥";
 "move.desc.180" = "连续发射二到五根冰柱。";
 "move.name.181" = "剑舞";
-"move.desc.181" = "激烈地挥舞双剑，大幅提高自己的攻击。";
+"move.desc.181" = "激烈地起舞，鼓舞斗志，大幅提高自己的攻击。";
 "move.name.182" = "藤鞭";
 "move.desc.182" = "用细长的藤蔓抽打对手。";
 "move.name.183" = "纹理";
@@ -1012,7 +1012,7 @@
 "move.name.224" = "瞪眼";
 "move.desc.224" = "用锐利的眼神威吓对手，降低其防御。";
 "move.name.225" = "祈愿";
-"move.desc.225" = "在下一回合结束时恢复场上伙伴的体力。";
+"move.desc.225" = "下一回合结束时，为自己或接替出场的同伴恢复相当于使用者最大体力一半的体力。";
 "move.name.226" = "击掌奇袭";
 "move.desc.226" = "抢先击掌使对手畏缩，只能在刚出场时使用。";
 "move.name.227" = "梦话";
@@ -1154,7 +1154,7 @@
 "move.name.295" = "撒菱";
 "move.desc.295" = "在对方场地撒菱，让之后上场的对手受伤。";
 "move.name.296" = "震级";
-"move.desc.296" = "引发强度随机的地震攻击周围。";
+"move.desc.296" = "引发震级随机的地震，攻击周围的宝可梦。";
 "move.name.297" = "魔法叶";
 "move.desc.297" = "发射会追踪对手的叶片，一定会命中。";
 "move.name.298" = "魔法反射";
@@ -1192,7 +1192,7 @@
 "move.name.314" = "点到为止";
 "move.desc.314" = "手下留情，至少给对手留下 1 点体力。";
 "move.name.315" = "识破";
-"move.desc.315" = "识破对手，消除闪避优势并能击中幽灵属性的对手。";
+"move.desc.315" = "消除对手的闪避优势，使一般和格斗属性招式也能击中幽灵属性的对手。";
 "move.name.316" = "镜面反射";
 "move.desc.316" = "把受到的特殊伤害加倍返还给对手。";
 "move.name.317" = "预知未来";
@@ -1352,7 +1352,7 @@
 "move.name.438" = "胃液";
 "move.desc.438" = "喷出胃液，暂时消除对手的特性。";
 "move.name.439" = "治愈之愿";
-"move.desc.439" = "自己失去战斗能力，治愈接替上场的伙伴。";
+"move.desc.439" = "自己失去战斗能力，为接替出场的同伴恢复体力并治愈异常状态。";
 "move.name.440" = "近身战";
 "move.desc.440" = "近身全力攻击，之后降低自己的防御和特防。";
 "move.name.441" = "木槌";
@@ -1404,7 +1404,7 @@
 "move.name.464" = "精神转移";
 "move.desc.464" = "通过精神暗示，将自己的异常状态转移给对手。";
 "move.name.465" = "抢先一步";
-"move.desc.465" = "在对手出招前抢先使出其准备使用的攻击招式。";
+"move.desc.465" = "抢先使出对手准备使用的招式，威力更高。未能先出手时会失败。";
 "move.name.466" = "查封";
 "move.desc.466" = "暂时让对手无法使用道具。";
 "move.name.468" = "种子闪光";
@@ -1422,7 +1422,7 @@
 "move.name.474" = "绞紧";
 "move.desc.474" = "用力勒住对手，对手的剩余体力越多，威力越高。";
 "move.name.475" = "陀螺球";
-"move.desc.475" = "高速旋转撞击，自己比对手越慢，威力越高。";
+"move.desc.475" = "高速旋转撞击对手。自己的速度比对手慢得越多，威力越高。";
 "move.name.476" = "暗影爪";
 "move.desc.476" = "用暗影之爪切斩，容易击中要害。";
 "move.name.477" = "暗影潜袭";
@@ -1504,7 +1504,7 @@
 "move.name.515" = "突袭";
 "move.desc.515" = "抢先发动突袭，对手没有准备攻击时会失败。";
 "move.name.516" = "佯攻";
-"move.desc.516" = "突破对手的保护并造成伤害。";
+"move.desc.516" = "攻击使用守住或看穿等招式的对手，并解除其保护效果。";
 "move.name.517" = "闪焰冲锋";
 "move.desc.517" = "裹着烈焰猛撞，自己也会受伤，有时会使对手灼伤。";
 "move.name.518" = "勇鸟猛攻";
@@ -1554,7 +1554,7 @@
 "move.name.540" = "岩石打磨";
 "move.desc.540" = "打磨身体，减少阻力，大幅提高自己的速度。";
 "move.name.541" = "攀岩";
-"move.desc.541" = "攀爬般冲向对手，有时会使对手混乱。";
+"move.desc.541" = "以惊人的力量撞向对手，有时会使对手混乱。";
 "move.name.542" = "诡计";
 "move.desc.542" = "谋划诡计，激发潜力，大幅提高自己的特攻。";
 "move.name.9999" = "普通攻击";
@@ -1601,3 +1601,9 @@
 "type.fairy" = "妖精";
 "type.none" = "无属性";
 "type.neutral" = "无属性";
+
+/* Optional fixed encounter interval (macOS). */
+"encounter.fixed" = "固定间隔";
+"encounter.seconds" = "秒";
+"encounter.fixed.tip" = "按固定间隔更换未交战的野生宝可梦。对战结束后重新计时。";
+"encounter.range" = "请输入 1 到 86400 之间的整数。";

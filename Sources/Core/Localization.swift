@@ -22,18 +22,20 @@ enum Localization {
 
     /// settings override ("auto" = follow the system) > system language > en.
     static func pickLanguage() -> String {
-        pickLanguage(override: AppSettings.shared.language, preferred: platformPreferredLanguages())
+        // Parity fixtures include move names embedded in battle tags.
+        if CommandLine.arguments.contains("--dump-parity") { return "en" }
+        return pickLanguage(override: AppSettings.shared.language, preferred: platformPreferredLanguages())
     }
 
     static func pickLanguage(override: String, preferred: [String]) -> String {
         if supported.contains(override) { return override }
         for lang in preferred {
-            let code = lang.lowercased().replacingOccurrences(of: "_", with: "-")
+            let code = lang.lowercased().prefix(while: { $0 != "." }).replacingOccurrences(of: "_", with: "-")
             let parts = code.split(separator: "-")
             if parts.first == "zh" {
                 // Accept both BCP 47 scripts and Windows' region-only locales.
                 guard !parts.contains("hant") else { continue }
-                if parts.contains("hans") || code == "zh" || code == "zh-cn" || code == "zh-sg" {
+                if parts.contains("hans") || code == "zh" || ["cn", "sg"].contains(parts.dropFirst().first ?? "") {
                     return "zh-Hans"
                 }
             } else if let language = parts.first, supported.contains(String(language)) {

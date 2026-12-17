@@ -339,6 +339,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// or shows the overlays and keeps the menu title in step.
     func setRunning(_ value: Bool) {
         running = value
+        battle.resetEncounterClock()
         pauseMenuItem?.title = running ? L("menu.pause") : L("menu.resume")
         for (_, view) in overlays { view.isHidden = !running }
     }

@@ -1420,3 +1420,9 @@
 "label.language" = "言語";
 "language.auto" = "システムの言語";
 "language.note" = "再起動後に適用";
+
+/* Optional fixed encounter interval (macOS). */
+"encounter.fixed" = "固定間隔";
+"encounter.seconds" = "秒";
+"encounter.fixed.tip" = "戦闘中でなければ野生ポケモンが入れ替わります。戦闘後に計測を再開します。";
+"encounter.range" = "1 から 86400 までの整数を入力してください。";
