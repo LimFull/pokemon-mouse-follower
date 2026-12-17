@@ -21,7 +21,7 @@ A macOS menu-bar app: a Pokémon character wanders your screen and follows the m
 - 🐱 **251 Pokémon (Gen 1 & 2)** — pick one in the GUI
 - 🎮 **Raising mode** — starters, wild encounters, on-screen auto battles, EXP/evolution, catching, a six-mon party and a bag
 - 🎨 **Alt-color variants** — alternate palettes for the 124 Pokémon that have them
-- 🌏 **Localized** — English / Korean / Japanese (UI + Pokémon names)
+- 🌏 **Localized** — English / Korean / Japanese / Simplified Chinese (UI + Pokémon names)
 - 🖥️ **Click-through transparent overlay** — never blocks the apps underneath
 - 🖥️🖥️ **Multi-monitor** — crosses between displays seamlessly
 
@@ -101,6 +101,7 @@ Turn the follower into a Pokémon you actually raise. Flip **Raising mode** on i
 
 - 🌱 **Starters** — begin with one of the six classic Gen 1/2 starters
 - ⚔️ **Wild encounters** — wild Pokémon spawn on your desktop and wander; walk into one and an auto battle plays out on the overlay with type match-ups, move effects and status conditions (sleep, burn, paralysis, freeze, confusion, …)
+- **Fixed interval (macOS)** — In Settings → Raising mode, choose **Fixed** and drag the slider or enter 1–86,400 seconds. The first half of the slider covers 1–60 seconds. The bar below shows the live countdown. Press Return or leave the field to apply. A new wild replaces an unengaged one at each interval. Battles finish uninterrupted, then the countdown restarts. Choose **Random** to restore your previous average in minutes.
 - ✨ **EXP → levels → evolution** — wins grant EXP; a "Level Up!" tag floats over the follower, new moves are learned (with a replace prompt at four), and evolutions play the classic white-out scene
 - 🔴 **Catching** — enable capture in the bag and balls fly automatically when a weakened or statused wild looks catchable; party of up to six, swap who follows the cursor
 - 🎒 **Bag & items** — items drop on the desktop and are picked up by walking over them; potions, balls and evolution items are used from the panel
@@ -137,6 +138,8 @@ animations/<number>/      Per-character sprite sheets + AnimData.xml
 Each character folder has `Idle-Anim.png`, `Walk-Anim.png`, `Sleep-Anim.png` and an `AnimData.xml` with frame-size info. Frame sizes differ per character, and the app slices them dynamically by reading `AnimData.xml`.
 
 ## Credits
+
+- Simplified Chinese names use the [PokéAPI species and move name tables](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv). The localized move summaries follow the bundled game data.
 
 - Sprites: [PMD Sprite Collab](https://sprites.pmdcollab.org/#/) — community-made pixel animations (assets downloaded from `spriteserver.pmdcollab.org`).
 - Pokémon © Nintendo / Creatures Inc. / GAME FREAK inc.

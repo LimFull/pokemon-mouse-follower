@@ -1420,3 +1420,20 @@
 "label.language" = "言語";
 "language.auto" = "システムの言語";
 "language.note" = "再起動後に適用";
+
+/* Optional fixed encounter interval (macOS). */
+"encounter.fixed" = "固定";
+"encounter.seconds" = "秒";
+"encounter.fixed.tip" = "戦闘中でなければ野生ポケモンが入れ替わります。戦闘後に計測を再開します。";
+"encounter.range" = "1 から 86400 までの整数を入力してください。";
+"encounter.random" = "ランダム";
+"encounter.minutes" = "分";
+"encounter.random.tip" = "平均間隔は5〜90分。実際の間隔は±25%変動します。";
+"encounter.next" = "次の出現";
+"encounter.off" = "オフ";
+"encounter.paused" = "一時停止";
+"encounter.battle" = "バトル中";
+"encounter.recalled" = "待機中";
+"encounter.recover" = "回復中";
+"encounter.present" = "出現中";
+"encounter.waiting" = "待機中";

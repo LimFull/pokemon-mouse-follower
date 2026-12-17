@@ -25,7 +25,7 @@ final class TypeBadge: NSView {
         layer?.backgroundColor = TypeStyle.color(type).cgColor
         layer?.cornerRadius = 8
 
-        let label = NSTextField(labelWithString: type.uppercased())
+        let label = NSTextField(labelWithString: Localization.typeName(type, fallback: type.uppercased()))
         label.font = .systemFont(ofSize: 10, weight: .heavy)
         label.textColor = .white
         label.translatesAutoresizingMaskIntoConstraints = false

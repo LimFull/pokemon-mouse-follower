@@ -321,7 +321,7 @@ private func selftestRaisingIfRequested() {
                 print("party mon re-enters at counter 0: \(Battler(mon: mon)?.toxicTurns ?? -1) (expect 0)")
             }
             if let a = Battler(wildDex: 19, level: 20), let b = Battler(wildDex: 19, level: 20),
-               let tackle = GameData.moves.values.first(where: { $0.displayName == "Tackle" }) {
+               let tackle = GameData.moves.values.first(where: { $0.englishName == "Tackle" }) {
                 let base = (0..<300).map { _ in BattleEngine.computeDamage(attacker: a, defender: b, move: tackle, eff: 1) }.reduce(0, +)
                 b.stages[.def] = -6
                 let lowered = (0..<300).map { _ in BattleEngine.computeDamage(attacker: a, defender: b, move: tackle, eff: 1) }.reduce(0, +)

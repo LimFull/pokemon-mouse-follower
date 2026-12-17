@@ -92,7 +92,9 @@ struct OwnedPokemon: Codable {
     var timeUntilRevive: String {
         let end = (faintedAt ?? Date()).addingTimeInterval(reviveDelay)
         let mins = max(0, Int(end.timeIntervalSince(Date())) / 60)
-        return mins >= 60 ? "\(mins / 60)h \(mins % 60)m" : "\(mins)m"
+        return mins >= 60
+            ? String(format: Localization.table["format.shortHours"] ?? "%dh %dm", mins / 60, mins % 60)
+            : String(format: Localization.table["format.shortMinutes"] ?? "%dm", mins)
     }
 
     /// Progress toward the next level: EXP still needed and the 0...1 fill of

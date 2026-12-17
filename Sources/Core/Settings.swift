@@ -146,6 +146,34 @@ final class AppSettings {
         get { d.bool("raisingMode") }   // defaults to false when unset
         set { d.set(newValue, "raisingMode") }
     }
+    // Keep the legacy minute slider and its saved value independent of fixed mode.
+    static let fixedSecondsRange = 1...86400
+    static let defaultFixedSeconds = 45
+
+    static func parseFixedSeconds(_ input: String) -> Int? {
+        guard let value = Int(input.trimmingCharacters(in: .whitespacesAndNewlines)),
+              fixedSecondsRange.contains(value) else { return nil }
+        return value
+    }
+
+    var useFixedEncounters: Bool {
+        get { d.bool("useFixedEncounters") }
+        set { d.set(newValue, "useFixedEncounters") }
+    }
+
+    var fixedEncounterSeconds: Int {
+        get {
+            let value = d.double("fixedEncounterSeconds")
+            guard let seconds = Int(exactly: value), Self.fixedSecondsRange.contains(seconds)
+                else { return Self.defaultFixedSeconds }
+            return seconds
+        }
+        set {
+            guard Self.fixedSecondsRange.contains(newValue) else { return }
+            d.set(Double(newValue), "fixedEncounterSeconds")
+        }
+    }
+
     // Average minutes between wild encounters (D9: 빈도는 설정 조절).
     var encounterMinutes: CGFloat {
         get { get("encounterMinutes", 45) }
@@ -199,7 +227,7 @@ final class AppSettings {
             d.set(Double(p.y), "raisingIconY")
         }
     }
-    // UI language: "auto" follows the system; "en"/"ko"/"ja" force one (W10).
+    // UI language: "auto" follows the system; "en"/"ko"/"ja"/"zh-Hans" force one (W10).
     var language: String {
         get { d.string("language") ?? "auto" }
         set { d.set(newValue, "language") }
