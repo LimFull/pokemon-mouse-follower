@@ -132,7 +132,10 @@ final class BattleController: LiveBattleBridge {
     private var pendingBall: GameItem?   // manual ball throw queued from the bag
     private var endTicks = 0
     private var endTotal = 1             // endTicks' starting value (tag timing)
-    private var recallTurn: Int?         // flee after this simulated turn ends
+    private var recallTurn: Int? {       // leave after this simulated turn ends
+        didSet { if recallTurn == nil { runPending = false } }
+    }
+    private(set) var runPending = false
     private var switchTurn: Int?         // swap the active mon after this turn ends
     private var switchIndex: Int?        // ...for this party member
     // The switch beat in progress (mainline send-out): the outgoing mon backs
@@ -189,6 +192,37 @@ final class BattleController: LiveBattleBridge {
     /// A recall was accepted but is waiting for the current turn to finish.
     var recallPending: Bool { recallTurn != nil }
 
+    /// Running ends the wild encounter without putting the follower back in its ball.
+    /// A point of no return (a KO or capture already simulated) cannot be undone.
+    var canRun: Bool {
+        guard phase == .battling, !recallPending, switchAnim == nil,
+              let s = session, !s.isOver, !s.playerLockedIn else { return false }
+        return s.player.trapRounds == 0 && !s.player.cantEscape && !s.player.rooted
+    }
+
+    @discardableResult
+    func requestRun() -> Bool {
+        guard canRun, requestRecall() else { return false }
+        runPending = true
+        return true
+    }
+
+    /// Share the turn boundary and Pursuit intercept with Recall. Settle a run
+    /// via the normal flee outcome, including status, HP and balls already used.
+    private func completeDeparture() {
+        let running = runPending
+        recallTurn = nil
+        if running, let s = session {
+            if !s.isOver { s.markPlayerFled() }
+            result = s.makeResult()
+            wildMon?.faceStanding(toward: playerPos)
+            finishBattle()
+        } else {
+            cancelBattle()
+            RaisingState.shared.recall()
+        }
+    }
+
     /// Mainline flee timing: a recall during battle playback only takes effect
     /// once the turn in progress fully plays out (both sides acted, plus any
     /// end-of-round chip damage). Returns true when the recall was deferred —
@@ -198,6 +232,7 @@ final class BattleController: LiveBattleBridge {
         guard phase == .battling else { return false }
         // Mid-Rollout the mon can't be pulled back (mainline lock-in).
         guard session?.playerLockedIn != true else { return false }
+        runPending = false
         switchTurn = nil; switchIndex = nil   // a recall supersedes a queued switch
         if recallTurn == nil {
             recallTurn = evIdx < events.count ? events[evIdx].turn
@@ -623,9 +658,7 @@ final class BattleController: LiveBattleBridge {
                         }
                     }
                     pursuitPlayed = false
-                    recallTurn = nil
-                    cancelBattle()
-                    RaisingState.shared.recall()
+                    completeDeparture()
                     return
                 }
                 // The wild's Roar/Whirlwind: drag in a random other party
@@ -699,9 +732,7 @@ final class BattleController: LiveBattleBridge {
             // effectiveSpeed, so the stamped turn number is the only safe
             // boundary marker.
             if let rt = recallTurn, e.turn > rt {
-                recallTurn = nil
-                cancelBattle()
-                RaisingState.shared.recall()
+                completeDeparture()
                 return
             }
             beginEvent(e)
@@ -1468,6 +1499,9 @@ final class BattleController: LiveBattleBridge {
     }
 
     private func finishBattle() {
+        // A KO, capture or other natural outcome during a queued run still
+        // settles normally. Do not recall the partner after that outcome.
+        if runPending { recallTurn = nil }
         let won = result?.playerWon ?? false
         var captured = false
         expBeats = []; expBeatsTotal = 0; expRestFrac = nil; expFrac = nil

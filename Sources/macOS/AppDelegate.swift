@@ -22,6 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let raisingIcon = RaisingShortcutIcon()
     private let pauseHotkey = GlobalHotkey(id: 1)
     private let raisingHotkey = GlobalHotkey(id: 2)
+    private let runTarget = BattleRunTarget(frame: .zero)
+    private var runMenuItem: NSMenuItem?
     private var pauseMenuItem: NSMenuItem?
     // Self-update: retained for the lifetime of a download so the delegate lives.
     private var updateInProgress = false
@@ -53,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Global hotkeys: fire anywhere. Pause hides everything (e.g. before a
         // screen recording); the raising hotkey toggles the raising window.
         // Both re-bound live when changed in settings.
+        runTarget.onRun = { [weak self] in self?.runFromWild() }
         pauseHotkey.install()
         pauseHotkey.onFire = { [weak self] in self?.setRunning(!(self?.running ?? true)) }
         raisingHotkey.install()
@@ -98,6 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // One transparent overlay window per screen. A single window can't span
     // displays when "Displays have separate Spaces" is on, so we use one each.
     private func setupWindows() {
+        runTarget.hide()
         for (w, _) in overlays { w.close() }   // deterministic teardown, no ghost windows
         overlays.removeAll()
 
@@ -167,6 +171,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         menu.addItem(menuItem(L("menu.settings"), action: #selector(showSettings), key: ","))
         menu.addItem(menuItem(L("menu.raising"), action: #selector(showRaisingPanel), key: "r"))
+        let run = menuItem(L("battle.run"), action: #selector(runFromWild))
+        run.isHidden = true
+        runMenuItem = run
+        menu.addItem(run)
         let pause = menuItem(L("menu.pause"), action: #selector(toggleRunning), key: "p")
         pauseMenuItem = pause
         menu.addItem(pause)
@@ -242,6 +250,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let playerPos = evolving ? evolution.position : controller.position
         let scene = battle.update(playerGlobalPos: playerPos)
+        updateRunControl()
         // Transform (D2): while the battle shows the follower as another
         // species, load that species' sheets; restore the real follower the
         // tick the override ends (setCharacter dedupes repeated calls).
@@ -309,6 +318,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             view.renderBattle(scene)
             view.renderItem(itemScene)
         }
+        if running, battle.canRun, !evolving, !recalled, !fainted, let scene,
+           let view = overlays.first?.view, let partner = view.partnerHitSprite {
+            runTarget.track(partner: partner, wild: view.wildHitSprite(scene), pointer: cursor)
+        } else {
+            runTarget.hide()
+        }
+    }
+
+    @objc private func runFromWild() {
+        if running, battle.requestRun() {
+            updateRunControl()
+            NotificationCenter.default.post(name: .raisingChanged, object: nil)
+        }
+    }
+
+    private func updateRunControl() {
+        let active = running && battle.canRun
+        if runMenuItem?.isHidden == active { runMenuItem?.isHidden = !active }
+        if !active { runTarget.hide() }
     }
 
     @objc private func showSettings() {
@@ -339,6 +367,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// or shows the overlays and keeps the menu title in step.
     func setRunning(_ value: Bool) {
         running = value
+        updateRunControl()
         pauseMenuItem?.title = running ? L("menu.pause") : L("menu.resume")
         for (_, view) in overlays { view.isHidden = !running }
     }

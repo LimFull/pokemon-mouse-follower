@@ -22,7 +22,7 @@ A macOS menu-bar app: a Pokémon character wanders your screen and follows the m
 - 🎮 **Raising mode** — starters, wild encounters, on-screen auto battles, EXP/evolution, catching, a six-mon party and a bag
 - 🎨 **Alt-color variants** — alternate palettes for the 124 Pokémon that have them
 - 🌏 **Localized** — English / Korean / Japanese (UI + Pokémon names)
-- 🖥️ **Click-through transparent overlay** — never blocks the apps underneath
+- 🖥️ **Click-through transparent overlay** — clicks pass through except on your partner when Run is available on macOS
 - 🖥️🖥️ **Multi-monitor** — crosses between displays seamlessly
 
 ## Requirements
@@ -104,6 +104,7 @@ Turn the follower into a Pokémon you actually raise. Flip **Raising mode** on i
 - ✨ **EXP → levels → evolution** — wins grant EXP; a "Level Up!" tag floats over the follower, new moves are learned (with a replace prompt at four), and evolutions play the classic white-out scene
 - 🔴 **Catching** — enable capture in the bag and balls fly automatically when a weakened or statused wild looks catchable; party of up to six, swap who follows the cursor
 - 🎒 **Bag & items** — items drop on the desktop and are picked up by walking over them; potions, balls and evolution items are used from the panel
+- **Run away (macOS)** — During a wild battle, double-click **your own Pokémon** to leave after the turn. The paw menu and raising panel also offer Run. Only your partner catches clicks during an escapable battle. The desktop remains click-through everywhere else. Your partner stays out with its remaining HP and status. Pursuit can still intercept, and trapping moves can prevent running.
 - 💤 **Rest & recovery** — hurt members recover slowly out of battle, four times faster while the follower naps at your idle cursor, and the whole party fully heals at midnight (fainted members revive then)
 - 🏃 **Mainline flee timing** — recalling mid-battle waits for the current turn to finish, and the mon keeps the damage (and ailment) it took
 

@@ -1,3 +1,6 @@
+"battle.run" = "Run away";
+"battle.running" = "Escaping after this turn…";
+"battle.run.tip" = "Double-click your partner to run after this turn. Your partner stays out with its remaining HP and status.";
 "menu.settings" = "Settings…";
 "menu.raising" = "Raising…";
 "menu.pause" = "Pause";
